@@ -155,6 +155,23 @@ tr:last-child td { border-bottom: none; }
 .step { border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 6px; }
 .step .lbl { font-size: 12px; color: var(--muted); font-weight: 700; }
 .step select { width: 100%; }
+/* 三段 Combo 測試：所有技能等級、先選系再選招、每一招的 12 格技能樹（設計者 2026-11-29） */
+.combo-lv { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.lv-seg { display: inline-flex; }
+.lv-seg button { border-radius: 0; margin-left: -1px; min-width: 46px; }
+.lv-seg button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+.lv-seg button:last-child { border-radius: 0 6px 6px 0; }
+.lv-seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; position: relative; }
+.step .pick-row { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 6px; }
+.step .tree.mini { grid-template-columns: 30px repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 4px; }
+.step .tree.mini .hd { font-size: 11px; }
+.step .tree.mini .tier { font-size: 11px; }
+.step .tree.mini .node { min-height: 44px; padding: 5px 7px; cursor: pointer; }
+.step .tree.mini .node .t { font-size: 13px; }
+.step .tree.mini .node .r { font-size: 11px; }
+.step .tree.mini .node:disabled { cursor: default; opacity: .45; }
+.step .tree.mini .node.pick { background: var(--node-max); color: var(--node-max-ink); border-style: solid; border-color: var(--node-max); }
+.step .tree.mini .node.pick .r { color: var(--node-max-ink); opacity: .8; }
 .step .meta { font-size: 12px; color: var(--muted); }
 .result { border-radius: 10px; padding: 16px; display: grid; gap: 8px; border: 2px solid var(--line); }
 .result.ok { border-color: var(--accent); background: var(--warm); }
@@ -495,7 +512,7 @@ th, td { padding: 7px 9px; }
       <h2>三段 Combo 測試</h2>
       <p>依序選連段（Q～R）的三招，會用遊戲的判定程式算出是否成立、套用哪條規則、每一招的加成，以及加成後打在對手身上的傷害。加成會隨技能等級放大（Lv1 ×1.0 → Lv5 ×1.4）。</p>
     </div>
-    <label class="small"><input type="checkbox" id="comboAll"> 不受技能樹限制（所有主動技能，以 Lv5 計算）</label>
+    <div class="combo-lv"><span class="small"><b>所有技能等級</b></span><span class="lv-seg" id="comboLv" role="group" aria-label="所有技能等級"><button type="button" data-lv="1">Lv1</button><button type="button" data-lv="2">Lv2</button><button type="button" data-lv="3">Lv3</button><button type="button" data-lv="4">Lv4</button><button type="button" data-lv="5">Lv5</button></span><span class="small muted">三招都照這個等級計算</span></div>
     <div class="combo-pick" id="comboPick"></div>
     <div id="comboSlotWarn" class="warn" hidden></div>
     <div class="result" id="comboResult"></div>
@@ -556,7 +573,9 @@ th, td { padding: 7px 9px; }
     floor: 15,
     elite: false,
     combo: ['melee.heavy_slash', 'melee.heavy_slash', 'magic.fireball'],
-    comboAll: false,
+    // 三段 Combo 測試：所有技能同一個等級（Lv1～5，預設 Lv1）；每一招選的系
+    comboLv: 1,
+    comboCat: ['melee', 'melee', 'magic'],
   };
   function resetRanks() {
     st.ranks = new Map([...START].filter((id) => skillById.get(id)?.tree).map((id) => [id, 1]));
@@ -895,6 +914,7 @@ th, td { padding: 7px 9px; }
     tooShort: '還沒選滿三招。', tripleSame: '三招都是同一個技能，不會形成 Combo。',
     invalidRange: '距離順序不合理（近 → 遠 → 近，或 遠 → 近 → 遠），照常施放但沒有加成。',
     noRule: '距離順序合理，但沒有符合的組合規則。', notComboSkill: '其中有技能不能用在連段。',
+    spellFinisher: '這種以法術收尾的連段不會形成 Combo。', needsInfusion: '近戰 / 遠程和法術混在一起的連段，要武器灌注過才會形成 Combo。',
   };
   const MOD_LABEL = { damage: ['傷害', 'pct'], crit: ['暴擊率', 'pt'], aoeRadius: ['範圍', 'pct'], projectileSize: ['投射物大小', 'pct'],
     projectileSpeed: ['投射物速度', 'pct'], projectileCount: ['投射物數量', 'n'], pierce: ['穿透', 'n'], armorPenetration: ['穿甲', 'pct'],
@@ -905,29 +925,48 @@ th, td { padding: 7px 9px; }
   const fmtMod = (v, u) => u === 'n' ? `+${v}` : u === 'flag' ? '' : `${v >= 0 ? '+' : ''}${Math.round(v * 1000) / 10}%`;
   const STEP = { step1: '第一招', step2: '第二招', step3: '第三招', allSteps: '三招', self: '自身' };
 
+  const COMBO_CATS = ['melee', 'ranged', 'magic', 'utility'];
   function comboOptions() {
-    const act = TREE.filter((s) => s.kind === 'active');
-    return st.comboAll ? act : act.filter((s) => rank(s.id) > 0);
+    return TREE.filter((s) => s.kind === 'active' && COMBO_CATS.includes(s.tree.category));
+  }
+  /** 一招的 12 格技能樹（3 路線 × T1～T4）：點格子選這一招 */
+  function comboTree(i, cat) {
+    const cur = st.combo[i];
+    let html = `<div></div>` + ['A', 'B', 'C'].map((b) => `<div class="hd">${ROUTE[cat][b]}</div>`).join('');
+    for (let t = 1; t <= 4; t++) {
+      html += `<div class="tier">T${t}</div>`;
+      for (const b of ['A', 'B', 'C']) {
+        const s = TREE.find((x) => x.tree.category === cat && x.tree.tier === t && x.tree.branch === b);
+        if (!s) { html += '<div></div>'; continue; }
+        const active = s.kind === 'active';
+        html += `<button type="button" class="node on ${s.id === cur ? 'pick' : ''}" data-pick="${i}" data-id="${s.id}" ${active ? '' : 'disabled'} aria-pressed="${s.id === cur}" aria-label="第 ${i + 1} 招選${esc(s.name)}">
+          <span class="t">${esc(s.name)}</span><span class="r">${active ? `Lv ${st.comboLv} / ${B.maxSkillRank}` : '被動'}</span></button>`;
+      }
+    }
+    return `<div class="tree mini">${html}</div>`;
   }
   function renderComboPick() {
     const opts = comboOptions();
+    document.querySelectorAll('#comboLv button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.lv) === st.comboLv)));
     $('comboPick').innerHTML = [0, 1, 2].map((i) => {
       const cur = st.combo[i];
       const valid = opts.some((s) => s.id === cur);
-      const groups = ['melee', 'ranged', 'magic', 'utility'].map((c) => {
-        const list = opts.filter((s) => s.tree.category === c);
-        return list.length ? `<optgroup label="${CAT[c]}">${list.map((s) => `<option value="${s.id}" ${s.id === cur ? 'selected' : ''}>${esc(s.name)}${st.comboAll ? '' : '（Lv' + rank(s.id) + '）'}</option>`).join('')}</optgroup>` : '';
-      }).join('');
+      const cat = st.comboCat[i];
+      const list = opts.filter((s) => s.tree.category === cat).sort((a, b) => a.tree.tier - b.tree.tier || a.tree.branch.localeCompare(b.tree.branch));
       const p = valid ? S.profile(cur) : null;
       return `<div class="step"><span class="lbl">第 ${i + 1} 招（連段第 ${i + 1} 格）</span>
-        <select data-step="${i}" aria-label="第 ${i + 1} 招"><option value="">— 未選 —</option>${groups}</select>
-        <span class="meta">${p ? `${RANGE[p.range]}距離・${ROLE[p.role]}・${[...p.tags].map((t) => TAG[t] || t).join('、')}` : ''}${valid && S.weaponDenial(cur, $('gType').value) ? `<b class="warn">・${esc(S.weaponDenial(cur, $('gType').value))}</b>` : ''}</span></div>`;
+        <div class="pick-row">
+          <select data-cat="${i}" aria-label="第 ${i + 1} 招的系">${COMBO_CATS.map((c) => `<option value="${c}" ${c === cat ? 'selected' : ''}>${CAT[c]}</option>`).join('')}</select>
+          <select data-step="${i}" aria-label="第 ${i + 1} 招"><option value="">— 未選 —</option>${list.map((s) => `<option value="${s.id}" ${s.id === cur ? 'selected' : ''}>${esc(s.name)}（Lv${st.comboLv}）</option>`).join('')}</select>
+        </div>
+        <span class="meta">${p ? `${RANGE[p.range]}距離・${ROLE[p.role]}・${[...p.tags].map((t) => TAG[t] || t).join('、')}` : ''}${valid && S.weaponDenial(cur, $('gType').value) ? `<b class="warn">・${esc(S.weaponDenial(cur, $('gType').value))}</b>` : ''}</span>
+        ${comboTree(i, cat)}</div>`;
     }).join('');
   }
   function renderCombo() {
     const opts = new Set(comboOptions().map((s) => s.id));
     const ids = st.combo.map((id) => (opts.has(id) ? id : ''));
-    const rOf = (id) => (st.comboAll ? 5 : Math.max(1, rank(id)));
+    const rOf = () => st.comboLv;
     const slotLv = B.player.comboSlotLevels;
     const locked = slotLv.map((lv, i) => (st.level < lv ? i + 1 : 0)).filter(Boolean);
     $('comboSlotWarn').hidden = !locked.length;
@@ -1079,8 +1118,28 @@ th, td { padding: 7px 9px; }
   });
   $('treeReset').addEventListener('click', () => { resetRanks(); render(); });
   $('treeSample').addEventListener('click', applyTreeSample);
-  $('comboPick').addEventListener('change', (e) => { const s = e.target.closest('select[data-step]'); if (s) { st.combo[Number(s.dataset.step)] = s.value; render(); } });
-  $('comboAll').addEventListener('change', (e) => { st.comboAll = e.target.checked; render(); });
+  $('comboPick').addEventListener('change', (e) => {
+    const step = e.target.closest('select[data-step]');
+    if (step) { st.combo[Number(step.dataset.step)] = step.value; render(); return; }
+    // 換系：這一招換成該系 T1 的第一個主動技能
+    const cat = e.target.closest('select[data-cat]');
+    if (!cat) return;
+    const i = Number(cat.dataset.cat);
+    st.comboCat[i] = cat.value;
+    const first = comboOptions().filter((s) => s.tree.category === cat.value).sort((a, b) => a.tree.tier - b.tree.tier || a.tree.branch.localeCompare(b.tree.branch))[0];
+    if (skillById.get(st.combo[i])?.tree?.category !== cat.value) st.combo[i] = first ? first.id : '';
+    render();
+  });
+  $('comboPick').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-pick]');
+    if (!b || b.disabled) return;
+    st.combo[Number(b.dataset.pick)] = b.dataset.id;
+    render();
+  });
+  $('comboLv').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-lv]');
+    if (b) { st.comboLv = Number(b.dataset.lv); render(); }
+  });
 
   renderEnemySelect(); renderRules();
   applyTreeSample();

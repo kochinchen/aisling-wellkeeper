@@ -103,32 +103,41 @@ a { color: inherit; text-decoration: none; }
 
 footer { margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); text-align: center; font: 500 14px/1 var(--en); letter-spacing: .14em; color: #8d7b5f; }
 
-/* 電腦（設計者 2026-11-29）：視窗放到最大也一頁放完、不用往下捲。整頁固定一個畫面高，
-   主視覺的寬度由「畫面高度」決定（圖徽區最多佔 40% 的高），字級改用 vw 與 vh 取小的，卡片撐滿剩下的高度 */
+/* 電腦（設計者 2026-11-29）：視窗放到最大也一頁放完、不用往下捲；主視覺的圖貼滿畫面寬度。
+   圖徽區改成和圖一樣的 3:1，寬度 = min(整個畫面寬, 62% 畫面高 × 3)（超寬螢幕才不滿寬）；
+   標題從圖高 58% 開始（兩人的手約在 45%，不壓到手臂）：往上拉回 42% 的圖高 = 寬度 × 0.42 / 3；
+   下方的文字與卡片依畫面高度壓縮，頁尾貼底 */
 @media (min-width: 1000px) and (min-aspect-ratio: 5/4) {
-  .wrap { height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding-top: 1.6vh; padding-bottom: 1.6vh; }
-  .hero { flex: none; width: min(100%, calc(40vh * 3.57)); margin: 0 auto; padding-bottom: 1.2vh; }
-  .hero .head { gap: min(1.4vw, 1.2vh); }
-  .hero h1 { font-size: min(6.6vw, 10.5vh); }
-  .hero .sub { font-size: min(1.6vw, 2.6vh); }
-  .hero .sub::before, .hero .sub::after { width: min(13vw, 18vh); }
-  .hero .play { min-width: min(26vw, 34vh); padding: min(1vw, 1.3vh) 26px; font-size: min(1.3vw, 2.1vh); }
-  .lead { flex: none; padding: 1.2vh 0 0; }
-  .lead h2 { font-size: min(2.2vw, 3.6vh); }
-  .lead p { margin-top: .4vh; font-size: min(1.2vw, 2vh); }
-  .section { flex: none; margin: 1.8vh 0 1.4vh; }
-  .section h3 { font-size: min(1.5vw, 2.5vh); }
-  .cards { flex: 1 1 0; min-height: 0; grid-auto-rows: 1fr; gap: min(14px, 1.4vh); }
-  /* 卡片改成圖示在左、文字在右，省高度 */
-  .card { min-height: 0; overflow: hidden; padding: min(20px, 1.8vh) min(22px, 1.4vw); gap: min(18px, 1.2vw); grid-template-columns: auto 1fr; align-items: center; align-content: center; }
-  .card .icon { width: min(2.2vw, 4.2vh); height: min(2.2vw, 4.2vh); }
-  .card.wide .icon { width: min(3.2vw, 5.6vh); height: min(3.2vw, 5.6vh); }
-  .card b { font-size: min(1.4vw, 2.6vh); }
-  .card.wide b { font-size: min(1.8vw, 3.2vh); }
-  .card small { font-size: min(.8vw, 1.5vh); }
-  .card .txt > span { font-size: min(.95vw, 1.75vh); line-height: 1.5; margin-top: 2px; }
-  .card.wide .txt > span { font-size: min(1vw, 1.85vh); }
-  footer { flex: none; margin-top: 1.4vh; padding-top: 1.2vh; font-size: min(14px, 1.4vh); }
+  .wrap { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding-top: 0; padding-bottom: 1.2vh; }
+  .hero { flex: none; width: min(100vw, calc(62vh * 3)); position: relative; left: 50%; translate: -50% 0; padding-bottom: .6vh; border-radius: 0; }
+  .hero .art { aspect-ratio: 3 / 1; }
+  .hero .shade { background: radial-gradient(ellipse 26% 34% at 50% 80%, rgb(16 13 10 / 72%) 0%, transparent 100%); }
+  .hero .head { margin-top: -14%; gap: min(1vw, 1vh); }
+  .hero h1 { font-size: min(6vw, 9.5vh); }
+  .hero .sub { font-size: min(1.4vw, 2.2vh); }
+  .hero .sub::before, .hero .sub::after { width: min(12vw, 16vh); }
+  .hero .play { min-width: min(24vw, 30vh); padding: min(.8vw, 1.1vh) 24px; font-size: min(1.2vw, 1.9vh); }
+  .lead { flex: none; padding: .8vh 0 0; }
+  .lead h2 { font-size: min(2vw, 3vh); }
+  .lead p { margin-top: .2vh; font-size: min(1.1vw, 1.7vh); }
+  .section { flex: none; margin: 1.4vh 0 1.2vh; }
+  .section h3 { font-size: min(1.4vw, 2.2vh); }
+  .cards { flex: none; grid-auto-rows: auto; gap: min(12px, 1.2vh); }
+  /* 卡片改成圖示在左、文字在右，內容多高就多高 */
+  /* 卡片超過一排（GitHub Pages 版 8 張）：改五欄、井誌佔兩格，兩排放完 */
+  .cards.many { grid-template-columns: repeat(5, 1fr); }
+  .cards.many .card.wide { grid-column: span 2; }
+  .cards.many .card.wide small { display: none; }
+  .card { min-height: 0; padding: min(16px, 1.5vh) min(20px, 1.4vw); gap: min(16px, 1.1vw); grid-template-columns: auto 1fr; align-items: center; align-content: center; }
+  .card .txt { gap: 2px; }
+  .card .icon { width: min(2vw, 3.6vh); height: min(2vw, 3.6vh); }
+  .card.wide .icon { width: min(2.6vw, 4.4vh); height: min(2.6vw, 4.4vh); }
+  .card b { font-size: min(1.3vw, 2.3vh); }
+  .card.wide b { font-size: min(1.5vw, 2.6vh); }
+  .card small { font-size: min(.75vw, 1.35vh); }
+  .card .txt > span { font-size: min(.9vw, 1.6vh); line-height: 1.45; margin-top: 0; }
+  .card.wide .txt > span { font-size: min(.95vw, 1.7vh); }
+  footer { flex: none; margin-top: auto; padding-top: 1vh; font-size: min(13px, 1.3vh); border-top: 0; }
 }
 /* 平板：卡片兩欄 */
 @media (max-width: 900px) {

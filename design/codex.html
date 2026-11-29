@@ -32,7 +32,7 @@ a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.wrap { max-width: 1200px; margin: 0 auto; padding: 14px 16px 64px; }
+.wrap { max-width: none; margin: 0 auto; padding: 14px clamp(16px, 3vw, 56px) 64px; }
 .num { font-variant-numeric: tabular-nums; }
 
 /* 頂端與標題 */
@@ -52,7 +52,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .tabs-fixed { position: fixed; z-index: 30; left: 0; right: 0; top: 0; background: #15110C; border-bottom: 1px solid var(--line); box-shadow: 0 8px 18px rgb(0 0 0 / 45%);
   transform: translateY(-110%); visibility: hidden; transition: transform 220ms ease, visibility 0s linear 220ms; will-change: transform; }
 .tabs-fixed.on { transform: none; visibility: visible; transition: transform 220ms ease; }
-.tabs-fixed-in { max-width: 1200px; margin: 0 auto; padding: 6px 16px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tabs-fixed-in { max-width: none; margin: 0 auto; padding: 6px clamp(16px, 3vw, 56px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .tabs-fixed .tab { padding: 8px 6px; gap: 0; }
 .tabs-fixed .more { display: none; }
 @media (prefers-reduced-motion: reduce) { .tabs-fixed, .tabs-fixed.on { transition: none; } }
@@ -85,6 +85,8 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
 /* 隱藏魔王：一列兩隻，卡片更大（設計者 2026-11-28） */
 .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+/* 寬螢幕：四隻一排放完，不留一隻落單 */
+@media (min-width: 1600px) { .grid-2 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .grid-2 .card { padding: 14px; }
 .grid-2 .card .name { margin-top: 14px; font-size: 22px; }
 .grid-2 .card .sub { font-size: 15px; }
@@ -111,6 +113,8 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .back:hover { color: var(--gold); border-color: var(--gold); }
 .detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
 .detail .frame { border: 1px solid var(--line); }
+/* 寬螢幕：圖不跟著無限放大，多出來的寬度給右邊的資料 */
+@media (min-width: 1500px) { .detail { grid-template-columns: minmax(0, 720px) minmax(0, 1fr); } }
 .frame .scale { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 13px; color: var(--muted); }
 .detail h2 { margin: 0; font: 700 clamp(32px, 4.6vw, 46px)/1.15 var(--serif); color: var(--gold); letter-spacing: .02em; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
@@ -204,6 +208,13 @@ tbody tr:hover { background: var(--card-hi); }
 .more-rows { display: block; width: 100%; padding: 10px; font-size: 14px; color: var(--gold); background: #1A150F; border: 0; border-top: 1px solid var(--line); cursor: pointer; }
 .more-rows:hover { background: var(--card-hi); }
 
+/* 樓層生態：寬螢幕左右並排（選樓層｜這一層的怪物），選單跟著捲動 */
+.floor-split { display: grid; gap: 0; }
+@media (min-width: 1400px) {
+  .floor-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 32px; align-items: start; }
+  .fs-pick { position: sticky; top: 64px; }
+  .fs-main > .floor-head:first-child { margin-top: 0; }
+}
 /* 樓層選擇：七個區域，每區五層 */
 .zones { display: grid; gap: 8px; }
 .zone { display: grid; grid-template-columns: 11em repeat(5, minmax(0, 1fr)); gap: 6px; align-items: center; }
@@ -624,16 +635,18 @@ function floorView(n) {
     }).join('') + '</div>').join('') + '</div>';
   const head = '<div class="floor-head"><b>第 ' + n + ' 層</b><span>' + esc(zoneName(f.zone)) + '</span><span>' + f.monsters.length + ' 種怪物</span>' +
     (boss ? '<span>魔王：<a class="mname" href="#/m/' + key(boss.id) + '/' + n + '" data-pop="' + boss.id + '">' + esc(boss.name) + '</a></span>' : '') + '</div>';
-  if (!f.monsters.length) return picker + head + '<p class="empty">這一層沒有一般怪物</p>';
+  // 寬螢幕：左邊選樓層、右邊是這一層的怪物（設計者 2026-11-29：版面左右開到最大）
+  const split = (main) => '<div class="floor-split"><div class="fs-pick">' + picker + '</div><div class="fs-main">' + main + '</div></div>';
+  if (!f.monsters.length) return split(head + '<p class="empty">這一層沒有一般怪物</p>');
   const max = f.monsters[0].chance;
   const main = f.monsters.filter((r) => r.chance >= FLOOR_MIN);
   const rest = f.monsters.filter((r) => r.chance < FLOOR_MIN);
   const row = (r, extra) => { const m = byId[r.id]; return '<tr' + (extra ? ' class="rest"' + (state.floorAll ? '' : ' hidden') : '') + '><td><a class="mname' + (m.kind === 'variant' ? ' variant' : '') + '" href="#/m/' + key(r.id) + '" data-pop="' + r.id + '" data-floor="' + n + '">' + esc(m.name) + '</a></td><td data-label="出現機率">' + chanceBar(r.chance, max) + '</td><td class="n" data-label="生命">' + fmt(r.hp) + '</td><td class="n" data-label="傷害">' + fmt(r.dmg[0]) + '–' + fmt(r.dmg[1]) + '</td><td class="n" data-label="防禦">' + fmt(r.def) + '</td></tr>'; };
-  return picker + head + '<div class="tbl floor-table"><table><colgroup><col class="c-name"><col class="c-chancebar"><col class="c-hp"><col class="c-dmg"><col class="c-def"></colgroup>' +
+  return split(head + '<div class="tbl floor-table"><table><colgroup><col class="c-name"><col class="c-chancebar"><col class="c-hp"><col class="c-dmg"><col class="c-def"></colgroup>' +
     '<thead><tr><th>怪物</th><th class="n">出現機率</th><th class="n">生命</th><th class="n">傷害</th><th class="n">防禦</th></tr></thead><tbody>' +
     main.map((r) => row(r, false)).join('') + rest.map((r) => row(r, true)).join('') + '</tbody></table>' +
     (rest.length ? '<button class="more-rows" id="moreRows" type="button" aria-expanded="' + state.floorAll + '">' + (state.floorAll ? '收起機率 ' + FLOOR_MIN + '% 以下的怪物' : '顯示其餘 ' + rest.length + ' 種（機率 ' + FLOOR_MIN + '% 以下）') + '</button>' : '') + '</div>' +
-    '<p class="tile-note">出現機率：這一層每一隻一般怪物是哪一種（精英、隊長與小王另計），由高到低排列。滑過名稱看圖與數值。</p>';
+    '<p class="tile-note">出現機率：這一層每一隻一般怪物是哪一種（精英、隊長與小王另計），由高到低排列。滑過名稱看圖與數值。</p>');
 }
 function bindFloor() {
   const b = $('#moreRows');

@@ -68,11 +68,26 @@ body {
 :root[data-lang="en"] .l-zh { display: none; }
 :root[data-lang="en"] .page .zh, :root[data-lang="en"] .panel .zh { display: none; }
 :root[data-lang="en"] body { font: 20px/1.7 var(--body-en); }
-main { max-width: 760px; margin: 0 auto; padding-block: 56px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+main { max-width: 760px; margin: 0 auto; padding-block: 112px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 main > * { min-width: 0; }
 a { color: inherit; text-decoration: none; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
-.lang-switch { position: fixed; z-index: 6; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); display: flex; align-items: center; gap: 6px; padding: 6px 12px; font: 15px/1.4 var(--body); color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; transition: border-color var(--t); }
+.site-top { position: absolute; z-index: 6; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: calc(16px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) 0 calc(20px + env(safe-area-inset-left, 0px)); font: 14px/1.4 var(--body); color: #8d7d65; }
+.site-top a { color: #8d7d65; text-decoration: none; transition: color var(--t); }
+.site-top a:hover { color: var(--title); }
+:root[data-lang="en"] .site-top { font: 15px/1.4 var(--body-en); }
+/* 上次讀到哪（設計者 2026-11-29）：打開時在畫面下方提示，點「繼續閱讀」跳回去 */
+.resume { position: fixed; z-index: 7; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 16px); width: min(560px, calc(100vw - 32px)); display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 18px; background: var(--card); border: 1px solid var(--accent); border-radius: 8px; box-shadow: 0 10px 30px rgb(0 0 0 / 55%); opacity: 0; pointer-events: none; transition: opacity var(--t), transform var(--t); }
+.resume.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.resume .txt { flex: 1; min-width: 0; display: grid; gap: 2px; font: 15px/1.5 var(--body); color: var(--text); }
+.resume .txt b { font-weight: 700; color: var(--title); }
+.resume .txt small { font-size: 13px; color: #8d7d65; }
+:root[data-lang="en"] .resume .txt { font: 17px/1.4 var(--body-en); }
+.resume .go { flex: none; padding: 7px 14px; font: 700 15px/1.2 var(--body); color: var(--bg); background: var(--accent); border: 0; border-radius: 5px; cursor: pointer; }
+.resume .go:hover { background: var(--gold-hi); }
+.resume .x { flex: none; width: 28px; height: 28px; padding: 0; font-size: 18px; line-height: 1; color: #8d7d65; background: none; border: 0; cursor: pointer; }
+.resume .x:hover { color: var(--title); }
+.lang-switch { position: fixed; z-index: 6; top: calc(56px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); display: flex; align-items: center; gap: 6px; padding: 6px 12px; font: 15px/1.4 var(--body); color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; transition: border-color var(--t); }
 .lang-switch:hover { border-color: var(--accent); }
 .lang-switch b { font-weight: 700; color: var(--title); }
 
@@ -140,11 +155,13 @@ strong { color: var(--title); font-weight: 700; }
    每章一個小點、每卷一個大點；大點往右拉出一小條線，線的末端寫「卷二 - 鐘聲」，點了跳到那一卷的開頭。
    其他點不寫字，滑過時只顯示那一章的名稱（「第三層」），點了跳到那一章、章名在畫面最上面 */
 .rail { position: fixed; z-index: 5; left: 0; top: 0; bottom: 0; width: var(--rail); pointer-events: none; }
-.rail .track { position: absolute; left: 40px; top: 48px; bottom: 36px; width: 2px; background: var(--unread); border-radius: 1px; }
+.rail .track { position: absolute; left: 40px; top: 72px; bottom: 36px; width: 2px; background: var(--unread); border-radius: 1px; }
 .rail .fill { position: absolute; left: 0; top: 0; width: 100%; height: 0; background: linear-gradient(180deg, #8a6c3c, var(--accent)); border-radius: 1px; }
 .rail .node { position: absolute; left: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #2a241e; border: 1.5px solid var(--unread); pointer-events: auto; cursor: pointer; padding: 0; transition: background var(--t), border-color var(--t), transform var(--t); }
 .rail .node.part-start { width: 18px; height: 18px; margin: -9px 0 0 -9px; border-width: 2px; z-index: 1; }
 .rail .node.read { background: var(--accent); border-color: var(--title); }
+/* 上次讀到的那一章：亮一圈 */
+.rail .node.mark { border-color: var(--gold-hi); box-shadow: 0 0 0 3px rgb(232 199 127 / 30%), 0 0 10px rgb(232 170 80 / 45%); }
 .rail .node:hover, .rail .node.hot { transform: scale(1.35); border-color: var(--gold-hi); }
 /* 大點右邊的卷名：一小條線＋「卷二 - 鐘聲」；整卷讀完變金色，正在讀的那一卷較亮 */
 .rail .lab { position: absolute; left: 10px; transform: translateY(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap; pointer-events: auto; cursor: pointer; background: none; border: 0; padding: 2px 4px 2px 0; font: 500 14px/1.2 var(--body); color: #8d7d65; transition: color var(--t); }
@@ -203,6 +220,10 @@ strong { color: var(--title); font-weight: 700; }
 </style>
 
 <button class="lang-switch" id="lang-switch" type="button" aria-label="切換語言 Switch language"><span data-to="en">English</span><span aria-hidden="true">&lt;&gt;</span><span data-to="zh">中文</span></button>
+
+<div class="site-top"><span>Aisling — Wellkeeper</span><a href="./"><span class="l-zh">返回主網站 ›</span><span class="l-en" lang="en">Back to site ›</span></a></div>
+
+<div class="resume" id="resume" role="status" aria-live="polite"><span class="txt"></span><button type="button" class="go"></button><button type="button" class="x" aria-label="關閉">×</button></div>
 
 <div class="rail" id="rail" aria-hidden="true"><div class="track"><div class="fill"></div></div><div class="me"></div><div class="tip"></div></div>
 
@@ -814,6 +835,41 @@ strong { color: var(--title); font-weight: 700; }
   paintLabels();
   new MutationObserver(paintLabels).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
   function save() { try { localStorage.setItem('novel-read', JSON.stringify(read)); } catch (e) {} }
+  // 上次讀到哪（設計者 2026-11-29）：章與章內比例，捲動時記下；打開時在下方提示、可以跳回去
+  var lastPos = null;
+  try { lastPos = JSON.parse(localStorage.getItem('novel-last') || 'null'); } catch (e) {}
+  var lastCh = lastPos && document.getElementById(lastPos.id);
+  if (lastCh && nodes[chapters.indexOf(lastCh)]) nodes[chapters.indexOf(lastCh)].classList.add('mark');
+  function savePos(c, ratio) {
+    if (!c) return;
+    try { localStorage.setItem('novel-last', JSON.stringify({ id: c.id, ratio: Math.round(ratio * 1000) / 1000 })); } catch (e) {}
+  }
+  (function resumeHint() {
+    var box = document.getElementById('resume');
+    if (!lastCh || location.hash || window.scrollY > 300) return;
+    // 還在第一章的開頭就不提示
+    if (chapters.indexOf(lastCh) === 0 && (lastPos.ratio || 0) < 0.05) return;
+    var txt = box.querySelector('.txt'), go = box.querySelector('.go');
+    function paintHint() {
+      var en = lang() === 'en';
+      var part = partOf[lastCh.dataset.part];
+      var done = chapters.filter(function (c) { return read[c.id]; }).length;
+      txt.innerHTML = (en ? 'You stopped at ' : '上次讀到：') + '<b>' + (part ? partName(part) + ' · ' : '') + title(lastCh) + '</b>' +
+        '<small>' + (en ? 'Read ' + done + ' of ' + chapters.length + ' chapters' : '已讀 ' + done + ' / ' + chapters.length + ' 章') + '</small>';
+      go.textContent = en ? 'Continue' : '繼續閱讀';
+    }
+    paintHint();
+    new MutationObserver(paintHint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
+    function hide() { box.classList.remove('show'); }
+    go.addEventListener('click', function () {
+      hide();
+      window.scrollTo({ top: window.scrollY + lastCh.getBoundingClientRect().top + (lastPos.ratio || 0) * lastCh.offsetHeight - 40, behavior: 'smooth' });
+    });
+    box.querySelector('.x').addEventListener('click', hide);
+    // 自己往下讀了就收起來
+    window.addEventListener('scroll', function () { if (window.scrollY > 600) hide(); }, { passive: true });
+    setTimeout(function () { box.classList.add('show'); }, 400);
+  })();
   var ticking = false;
   var dwell = {};
   var last = { id: null, t: 0 };
@@ -837,6 +893,8 @@ strong { color: var(--title); font-weight: 700; }
       if (r.bottom < mid && !read[c.id] && (dwell[c.id] || 0) >= 4000) { read[c.id] = 1; changed = true; }
     });
     if (changed) save();
+    // 過了開頭（第一章的章名捲過中線）才記下讀到哪
+    if (cur >= 0) savePos(chapters[cur], ratio);
     nodes.forEach(function (b, i) { b.classList.toggle('read', !!read[chapters[i].id]); });
     labs.forEach(function (x) {
       var all = chapters.filter(function (c) { return c.dataset.part === x.el.dataset.part; });

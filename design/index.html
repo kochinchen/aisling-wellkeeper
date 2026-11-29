@@ -26,7 +26,8 @@ body {
     var(--bg);
 }
 a { color: inherit; text-decoration: none; }
-.wrap { max-width: 1200px; margin: 0 auto; padding: 24px 16px 40px; }
+/* 滿版（設計者 2026-11-29）：不限最大寬度，左右邊距跟著視窗寬度 */
+.wrap { margin: 0 auto; padding: 24px clamp(16px, 3.2vw, 64px) 40px; }
 
 /* 主視覺：整張可點。圖徽區 3.57:1；標題、副標與按鈕照遊戲首頁的規則，全部放在兩人手臂的下方（設計者 2026-11-28）*/
 .hero {
@@ -48,15 +49,15 @@ a { color: inherit; text-decoration: none; }
 /* 圖徽整張放進圖徽區，高度等於圖徽區；兩人的手下緣約在圖高 45%（同遊戲 TitleScreen 的 --title-top）。
    標題從圖徽區 48% 的高度開始：往上拉回 52% 的圖徽區高度 = 寬度 × 0.52 / 3.57（margin 的 % 以寬度計） */
 .hero .head { position: relative; z-index: 1; margin-top: -14.6%; display: grid; justify-items: center; gap: clamp(6px, 1.4vw, 16px); }
-.hero h1 { margin: 0; font: 500 clamp(40px, 6.6vw, 84px)/.95 "Noto Serif", Georgia, serif; color: var(--title); text-shadow: 0 2px 24px rgb(0 0 0 / 70%); transition: color var(--t); }
-.hero .sub { display: flex; align-items: center; gap: 18px; font: 500 clamp(12px, 1.6vw, 20px)/1 var(--en); letter-spacing: .5em; color: var(--title); }
-.hero .sub::before, .hero .sub::after { content: ""; width: clamp(40px, 13vw, 170px); height: 1px; background: linear-gradient(90deg, transparent, var(--line)); }
+.hero h1 { margin: 0; font: 500 clamp(40px, 6.6vw, 168px)/.95 "Noto Serif", Georgia, serif; color: var(--title); text-shadow: 0 2px 24px rgb(0 0 0 / 70%); transition: color var(--t); }
+.hero .sub { display: flex; align-items: center; gap: 18px; font: 500 clamp(12px, 1.6vw, 40px)/1 var(--en); letter-spacing: .5em; color: var(--title); }
+.hero .sub::before, .hero .sub::after { content: ""; width: clamp(40px, 13vw, 340px); height: 1px; background: linear-gradient(90deg, transparent, var(--line)); }
 .hero .sub::after { background: linear-gradient(90deg, var(--line), transparent); }
 .hero .play {
-  display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-width: min(360px, 80%);
-  padding: clamp(8px, 1vw, 12px) 26px; margin-top: 4px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-width: min(clamp(360px, 26vw, 600px), 80%);
+  padding: clamp(8px, 1vw, 18px) 26px; margin-top: 4px;
   border: 1px solid var(--accent); border-radius: 4px; background: rgb(27 22 16 / 88%);
-  font: 700 clamp(15px, 1.5vw, 18px)/1.3 var(--serif); color: var(--title); letter-spacing: .04em;
+  font: 700 clamp(15px, 1.3vw, 26px)/1.3 var(--serif); color: var(--title); letter-spacing: .04em;
   transition: background var(--t), border-color var(--t), color var(--t);
 }
 .hero .play svg { width: 14px; height: 14px; flex: none; }
@@ -73,12 +74,12 @@ a { color: inherit; text-decoration: none; }
 .hero.busy .play .busy { display: inline !important; }
 
 .lead { text-align: center; padding: 34px 0 10px; }
-.lead h2 { margin: 0; font: 700 clamp(20px, 2.4vw, 28px)/1.4 var(--serif); color: var(--title); letter-spacing: .04em; }
-.lead p { margin: 6px 0 0; font: 500 clamp(13px, 1.4vw, 17px)/1.5 "Noto Serif", Georgia, serif; color: var(--text); letter-spacing: .03em; }
+.lead h2 { margin: 0; font: 700 clamp(20px, 2.2vw, 44px)/1.4 var(--serif); color: var(--title); letter-spacing: .04em; }
+.lead p { margin: 6px 0 0; font: 500 clamp(13px, 1.2vw, 24px)/1.5 "Noto Serif", Georgia, serif; color: var(--text); letter-spacing: .03em; }
 
 .section { display: flex; align-items: center; gap: 18px; margin: 30px 0 20px; scroll-margin-top: 16px; }
 .section::before, .section::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.section h3 { margin: 0; font: 700 clamp(17px, 1.8vw, 22px)/1 var(--serif); color: var(--title); letter-spacing: .08em; }
+.section h3 { margin: 0; font: 700 clamp(17px, 1.5vw, 32px)/1 var(--serif); color: var(--title); letter-spacing: .08em; }
 
 /* 卡片：小說自己一排、其他一排；每排一樣高（grid-auto-rows: 1fr） */
 .cards { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; gap: 14px; }
@@ -88,14 +89,14 @@ a { color: inherit; text-decoration: none; }
   transition: border-color var(--t), background var(--t), transform var(--t);
 }
 .card.wide { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: center; align-content: center; gap: 22px; }
-.card .icon { width: 36px; height: 36px; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke var(--t); }
-.card.wide .icon { width: 52px; height: 52px; }
+.card .icon { width: clamp(36px, 2.2vw, 48px); height: clamp(36px, 2.2vw, 48px); fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke var(--t); }
+.card.wide .icon { width: clamp(52px, 3.2vw, 72px); height: clamp(52px, 3.2vw, 72px); }
 .card .txt { display: grid; gap: 4px; }
-.card b { font: 700 clamp(19px, 1.7vw, 22px)/1.3 var(--serif); color: var(--title); }
-.card small { font: 500 13px/1.3 var(--en); letter-spacing: .12em; color: #8d7b5f; }
-.card .txt > span { font-size: 15px; line-height: 1.6; color: var(--text); margin-top: 4px; }
-.card.wide b { font-size: clamp(22px, 2.2vw, 26px); }
-.card.wide .txt > span { font-size: 16px; }
+.card b { font: 700 clamp(19px, 1.4vw, 30px)/1.3 var(--serif); color: var(--title); }
+.card small { font: 500 clamp(13px, .8vw, 17px)/1.3 var(--en); letter-spacing: .12em; color: #8d7b5f; }
+.card .txt > span { font-size: clamp(15px, .95vw, 20px); line-height: 1.6; color: var(--text); margin-top: 4px; }
+.card.wide b { font-size: clamp(22px, 1.8vw, 38px); }
+.card.wide .txt > span { font-size: clamp(16px, 1vw, 21px); }
 .card:hover, .card:focus-visible { border-color: var(--accent); background: #211a12; transform: translateY(-2px); outline: none; }
 .card:hover .icon, .card:focus-visible .icon { stroke: var(--gold-hi); }
 .card:active { transform: scale(.99); }

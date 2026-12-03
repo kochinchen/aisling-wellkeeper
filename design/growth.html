@@ -1071,9 +1071,9 @@ th, td { padding: 7px 9px; }
     resetRanks();
     const tryMany = (id, n) => { for (let i = 0; i < n; i++) learn(id); };
     st.level = Math.min(keep, 24);
-    tryMany('melee.heavy_slash', 4); tryMany('melee.armor_break', 3); tryMany('melee.earth_break', 3); tryMany('melee.devastator', 1);
+    tryMany('melee.heavy_slash', 4); tryMany('melee.armor_break', 3); tryMany('melee.earth_break', 3); tryMany('melee.dragon_breaker', 1);
     st.level = keep;
-    tryMany('magic.fireball', 2); tryMany('magic.flame_burst', 2); tryMany('melee.quick_slash', 2); tryMany('melee.shield_bash', 2);
+    tryMany('magic.fireball', 2); tryMany('magic.flame_burst', 2); tryMany('melee.hamstring_slash', 2); tryMany('melee.shield_bash', 2);
     tryMany('support.vitality', 3); tryMany('support.precision', 3); tryMany('support.iron_skin', 2);
     render();
   }

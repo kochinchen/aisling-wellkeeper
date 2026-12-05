@@ -168,10 +168,10 @@ ul.abil.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .form-grid h4 { margin: 10px 0 4px; font-size: 16px; font-weight: 500; color: var(--boss); }
 .form-grid p { margin: 0 0 6px; font-size: 14px; color: var(--muted); }
 .form-grid .form-num { color: var(--text); font-variant-numeric: tabular-nums; }
-.gallery { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.gallery .thumb { position: relative; width: 96px; height: 96px; padding: 0; background: var(--stage); border: 1px solid var(--line); border-radius: 3px; cursor: pointer; overflow: hidden; font-family: inherit; }
-.gallery .thumb img { position: absolute; left: 8%; top: 6%; width: 84%; height: 70%; object-fit: contain; }
-.gallery .thumb span { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.gallery { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.gallery .thumb { position: relative; width: 68px; height: 68px; padding: 0; background: var(--stage); border: 1px solid var(--line); border-radius: 3px; cursor: pointer; overflow: hidden; font-family: inherit; }
+.gallery .thumb img { position: absolute; left: 8%; top: 6%; width: 84%; height: 68%; object-fit: contain; }
+.gallery .thumb span { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-size: 10px; color: var(--muted); white-space: nowrap; }
 .gallery .thumb:hover { border-color: var(--muted); }
 .gallery .thumb.on { border-color: var(--gold); }
 .gallery .thumb.on span { color: var(--gold); }
@@ -548,10 +548,10 @@ function detailPage(m) {
   const chart = rows.length > 1 && m.kind !== 'boss' ? '<div class="col-chart"><h3>樓層成長與分布</h3><div class="chart" id="chartBox"></div></div>' : '';
   // 下半部兩欄：左邊數值與招式，右邊上下連動的圖（沒有圖時左欄佔滿）
   return '<button class="back" onclick="history.length > 1 ? history.back() : go(\'#/list\')">' + icon.back + '返回</button>' +
-    '<div class="detail"><div class="frame">' + (m.thumb ? '<img id="mainImg" src="' + m.thumb + '" alt="' + esc(m.name) + '">' : '<span class="none">沒有模型圖</span>') + '<span class="scale">以 Aisling 作為體型比例參考</span></div><div>' +
+    '<div class="detail"><div><div class="frame">' + (m.thumb ? '<img id="mainImg" src="' + m.thumb + '" alt="' + esc(m.name) + '">' : '<span class="none">沒有模型圖</span>') + '<span class="scale">以 Aisling 作為體型比例參考</span></div>' + gallery(m) + '</div><div>' +
     '<h2>' + esc(m.name) + '</h2><div class="tags"><span class="tag ' + m.kind + '">' + KIND[m.kind] + '</span>' + m.styles.map((s) => '<span class="tag">' + STYLE[s] + '</span>').join('') +
     m.elements.map((e) => '<span class="tag" style="color:' + ELEMENT[e][1] + '">' + ELEMENT[e][0] + '</span>').join('') + '</div>' +
-    (m.lore ? '<p class="lore">' + esc(m.lore) + '</p>' : '') + infoRows(m) + gallery(m) + '</div></div>' +
+    (m.lore ? '<p class="lore">' + esc(m.lore) + '</p>' : '') + infoRows(m) + '</div></div>' +
     (m.kind === 'boss'
       // 魔王（設計者 2026-11-28）：上排左邊戰鬥數值、右邊階段；招式多，下面排成兩欄
       ? '<div class="detail-2' + (phases(m) ? '' : ' single') + '"><div>' + stats + '</div>' + (phases(m) ? '<div>' + phases(m) + '</div>' : '') + '</div>' + finalForm(m) + abil.replace('<ul class="abil">', '<ul class="abil two">')

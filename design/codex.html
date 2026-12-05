@@ -465,14 +465,18 @@ function hiddenList() {
     [...M.hidden].sort((a, b) => a.rows[0].floor - b.rows[0].floor).map((h) => card(byId[h.id], span(h.rows.map((r) => r.floor)))).join('') + '</div>';
 }
 
-// ── 特殊怪物（設計者 2026-12-06）：噴錢的結晶獸，四種屬性；下面是每 5 層打倒一隻噴出的金幣 ──
+// ── 特殊怪物（設計者 2026-12-06）：噴錢的結晶獸，四種屬性；每 5 層的金幣表在各自的詳細頁 ──
 function specialList() {
   const I = M.specialInfo;
-  const rows = M.special[0]?.rows ?? [];
-  const pick = rows.filter((r) => r.floor === I.minFloor || r.floor % 5 === 0 || r.floor === M.last);
-  return '<p class="count"><span>不在一般的怪物群裡：第 ' + I.minFloor + ' 層起每層隨機出現（平均約 ' + I.avg + ' 隻、最多 ' + I.max + ' 隻），單獨行動、血量與傷害同精英，打倒後噴出大量金幣，倒下的地方會晶核碎裂。點卡片看詳細資料</span></p>' +
-    '<div class="grid">' + M.special.map((h) => card(byId[h.id], span(h.rows.map((r) => r.floor)))).join('') + '</div>' +
-    '<div class="special-gold"><h3>打倒一隻噴出的金幣（四種相同，±10%）</h3><div class="tbl"><table><thead><tr><th>樓層</th>' + pick.map((r) => '<th class="n">' + r.floor + 'F</th>').join('') + '</tr></thead><tbody><tr><td>金幣</td>' + pick.map((r) => '<td class="n">' + fmt(r.gold) + '</td>').join('') + '</tr></tbody></table></div></div>';
+  return '<p class="count"><span>不在一般的怪物群裡：第 ' + I.minFloor + ' 層起每層隨機出現（平均約 ' + I.avg + ' 隻、最多 ' + I.max + ' 隻），單獨行動、血量與傷害同精英，打倒後噴出大量金幣，倒下的地方會晶核碎裂。點卡片看詳細資料與每層掉落的金幣</span></p>' +
+    '<div class="grid">' + M.special.map((h) => card(byId[h.id], span(h.rows.map((r) => r.floor)))).join('') + '</div>';
+}
+/** 特殊怪物的詳細頁：打倒一隻噴出的金幣（第一次出現的樓層、每 5 層、最後一層） */
+function specialGold(m) {
+  const h = M.special.find((x) => x.id === m.id);
+  if (!h) return '';
+  const pick = h.rows.filter((r) => r.floor === M.specialInfo.minFloor || r.floor % 5 === 0 || r.floor === M.last);
+  return '<div class="special-gold"><h3>打倒一隻噴出的金幣（±10%）</h3><div class="tbl"><table><thead><tr><th>樓層</th>' + pick.map((r) => '<th class="n">' + r.floor + 'F</th>').join('') + '</tr></thead><tbody><tr><td>金幣</td>' + pick.map((r) => '<td class="n">' + fmt(r.gold) + '</td>').join('') + '</tr></tbody></table></div></div>';
 }
 
 // ── 詳細頁（怪物、魔王、隱藏魔王共用同一個版面；設計者 2026-11-28 的設計稿） ──
@@ -571,7 +575,7 @@ function detailPage(m) {
     '<div class="detail"><div><div class="frame">' + (m.thumb ? '<img id="mainImg" src="' + m.thumb + '" alt="' + esc(m.name) + '">' : '<span class="none">沒有模型圖</span>') + '<span class="scale">以 Aisling 作為體型比例參考</span></div>' + gallery(m) + '</div><div>' +
     '<h2>' + esc(m.name) + '</h2><div class="tags"><span class="tag ' + m.kind + '">' + KIND[m.kind] + '</span>' + m.styles.map((s) => '<span class="tag">' + STYLE[s] + '</span>').join('') +
     m.elements.map((e) => '<span class="tag" style="color:' + ELEMENT[e][1] + '">' + ELEMENT[e][0] + '</span>').join('') + '</div>' +
-    (m.lore ? '<p class="lore">' + esc(m.lore) + '</p>' : '') + infoRows(m) + '</div></div>' +
+    (m.lore ? '<p class="lore">' + esc(m.lore) + '</p>' : '') + infoRows(m) + specialGold(m) + '</div></div>' +
     (m.kind === 'boss'
       // 魔王（設計者 2026-11-28）：上排左邊戰鬥數值、右邊階段；招式多，下面排成兩欄
       ? '<div class="detail-2' + (phases(m) ? '' : ' single') + '"><div>' + stats + '</div>' + (phases(m) ? '<div>' + phases(m) + '</div>' : '') + '</div>' + finalForm(m) + abil.replace('<ul class="abil">', '<ul class="abil two">')

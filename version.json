@@ -1,0 +1,179 @@
+{
+ "version": "0.8.2",
+ "link": "https://aisling.billchen-kc-viz.com/",
+ "changelog": [
+  {
+   "version": "0.8.2",
+   "date": "2026-12-15",
+   "changes": [
+    {
+     "kind": "major",
+     "text": "連段每組最多放一招第四層（T4）技能，所有 T4 都有冷卻",
+     "detail": "放新的 T4 會換下同一組裡舊的；舊存檔一組裡有好幾招 T4 的，只留第一招",
+     "skills": [
+      "melee.dragon_breaker",
+      "melee.phantom_blades",
+      "melee.execution_slash",
+      "ranged.execution_shot",
+      "ranged.rain_of_arrows",
+      "ranged.armor_bolt",
+      "magic.meteor",
+      "magic.absolute_zero",
+      "magic.storm_core",
+      "utility.powder_keg"
+     ],
+     "key": "combo.t4"
+    },
+    {
+     "kind": "major",
+     "text": "完成一組三招的連段，所有 T4 的冷卻縮短 2 秒（打出組合技縮短 3 秒）",
+     "detail": "多用連段、少一直按同一招終極技",
+     "key": "combo.t4Refund"
+    },
+    {
+     "kind": "major",
+     "text": "武器規則：近戰技能要拿劍或斧，遠程技能要拿弓；魔法與戰術技能拿什麼武器（或空手）都能用",
+     "detail": "新角色一開始拿一把白色短劍",
+     "key": "weapon.unarmed"
+    },
+    {
+     "kind": "major",
+     "text": "魔力武裝改版：每分鐘生成三面環繞的護盾，合計擋下最大生命 10～30% 的傷害（不計防禦），護盾還在時閃避 +5～25%",
+     "detail": "拿掉原本的「最大魔力轉為攻擊力」；護盾打壞後要等一分鐘才重新生成，沒打壞的每分鐘補滿；魔力消耗增加照舊",
+     "trend": "mixed",
+     "skills": [
+      "support.mana_armament"
+     ],
+     "key": "skill.mana_armament"
+    },
+    {
+     "kind": "balance",
+     "text": "堅韌：移動速度的代價減輕，和減傷一致",
+     "trend": "up",
+     "from": "−10～−30%",
+     "to": "−5～−25%",
+     "skills": [
+      "support.fortitude"
+     ],
+     "key": "skill.fortitude"
+    },
+    {
+     "kind": "balance",
+     "text": "破龍一擊：拿掉破甲，冷卻 6 秒",
+     "trend": "down",
+     "skills": [
+      "melee.dragon_breaker"
+     ],
+     "key": "skill.dragon_breaker"
+    },
+    {
+     "kind": "balance",
+     "text": "破甲斬、穿甲重弩：破甲加強",
+     "trend": "up",
+     "from": "10～22%",
+     "to": "14～30%",
+     "skills": [
+      "melee.armor_break",
+      "ranged.armor_bolt"
+     ],
+     "key": "skill.armorBreak"
+    },
+    {
+     "kind": "balance",
+     "text": "狙殺：傷害提高，冷卻 6 秒",
+     "trend": "up",
+     "from": "260～400%",
+     "to": "312～494%",
+     "skills": [
+      "ranged.execution_shot"
+     ],
+     "key": "skill.execution_shot"
+    },
+    {
+     "kind": "balance",
+     "text": "隕星：爆炸傷害提高，冷卻 6 秒",
+     "trend": "up",
+     "from": "280～440%",
+     "to": "312～494%",
+     "skills": [
+      "magic.meteor"
+     ],
+     "key": "skill.meteor"
+    },
+    {
+     "kind": "balance",
+     "text": "逆血震盪：冷卻縮短",
+     "trend": "up",
+     "from": "72 秒",
+     "to": "36 秒",
+     "skills": [
+      "utility.reverse_pulse"
+     ],
+     "key": "skill.reverse_pulse"
+    },
+    {
+     "kind": "balance",
+     "text": "心脈加速：冷卻縮短",
+     "trend": "up",
+     "from": "90 秒",
+     "to": "60 秒",
+     "skills": [
+      "utility.pulse_acceleration"
+     ],
+     "key": "skill.pulse_acceleration"
+    },
+    {
+     "kind": "feature",
+     "text": "學了卻沒用上的技能會提醒：技能按鈕的「!」、技能面板的提示條，第一次學會時有教學"
+    },
+    {
+     "kind": "feature",
+     "text": "版本更新視窗與標題選單的「更新紀錄」"
+    },
+    {
+     "kind": "ui",
+     "text": "技能面板說明「精通」：任一類學會第四層後，其他類別的第一～三層不必先學上一層"
+    }
+   ]
+  },
+  {
+   "version": "0.8.1",
+   "date": "2026-12-13",
+   "changes": [
+    {
+     "kind": "major",
+     "text": "新怪物「噬裝魔」：背著吞下的裝備到處遊蕩，打倒後原樣掉出來"
+    },
+    {
+     "kind": "balance",
+     "text": "藥水冷卻 10 秒，畫面中央顯示倒數",
+     "key": "potion.cooldown"
+    },
+    {
+     "kind": "balance",
+     "text": "吸血、吸魔的上限調高（技能最高 2.5%、一般詞綴最高 0.6%）",
+     "trend": "up",
+     "key": "steal.cap"
+    },
+    {
+     "kind": "balance",
+     "text": "金幣與魔王碎片掉落增加",
+     "trend": "up",
+     "key": "drops.gold"
+    },
+    {
+     "kind": "feature",
+     "text": "新增 11 條參考暗黑破壞神 2 的詞綴"
+    },
+    {
+     "kind": "fix",
+     "text": "深層（22 層起）的卡頓改善"
+    },
+    {
+     "kind": "ui",
+     "text": "選項：屍體自動消失；清除瀏覽資料會刪掉存檔的提醒"
+    }
+   ]
+  }
+ ]
+}

@@ -85,6 +85,7 @@ I 背包、C 角色、T 技能、U 任務本、Y 井誌、K 怪物圖鑑、O 裝
 | 文件 | 內容 |
 | --- | --- |
 | [▶ 線上遊玩](https://aisling.billchen-kc-viz.com/) | 遊戲本體 |
+| [更新紀錄](https://aisling.billchen-kc-viz.com/changelog.html) | 每一版的調整，越重要越上面 |
 | [怪物圖鑑](https://aisling.billchen-kc-viz.com/design/codex.html) | 所有怪物的縮圖、各樓層的怪物數值、魔王與隱藏魔王的數值與能力 |
 | [裝備圖鑑](https://aisling.billchen-kc-viz.com/design/items.html) | 稀有度、掉落機率、裝備基底、詞綴、傳奇與神話裝備、熔核、地牢遺物 |
 | [角色成長模擬](https://aisling.billchen-kc-viz.com/design/growth.html) | 成長表、技能點模擬器、Combo 測試、融合試算 |

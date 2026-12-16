@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aisling - Wellkeeper 世界指南</title>
-<meta name="description" content="Aisling - Wellkeeper：深入井底，尋找被遺忘的真相。怪物圖鑑、裝備圖鑑、角色成長模擬、組合技圖鑑與小說《井誌》。">
+<meta name="description" content="Aisling - Wellkeeper：深入井底，尋找被遺忘的真相。怪物圖鑑、裝備圖鑑、角色成長模擬、組合技圖鑑、鍛造圖解與小說《井誌》。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Noto+Serif+TC:wght@500;700&family=Noto+Serif:wght@500&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
@@ -89,6 +89,7 @@ a { color: inherit; text-decoration: none; }
   transition: border-color var(--t), background var(--t), transform var(--t);
 }
 .card.wide { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: center; align-content: center; gap: 22px; }
+.card.wide.half { grid-column: span 2; }
 .card .icon { width: clamp(36px, 2.2vw, 48px); height: clamp(36px, 2.2vw, 48px); fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke var(--t); }
 .card.wide .icon { width: clamp(52px, 3.2vw, 72px); height: clamp(52px, 3.2vw, 72px); }
 .card .txt { display: grid; gap: 4px; }
@@ -152,6 +153,7 @@ footer { margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line);
   .hero .play { min-width: 0; width: calc(100% - 40px); }
   .cards { grid-template-columns: 1fr; grid-auto-rows: auto; }
   .card { min-height: 0; grid-template-columns: auto 1fr; align-items: center; gap: 16px; padding: 18px; }
+  .card.wide.half { grid-column: auto; }
   .card .icon, .card.wide .icon { width: 34px; height: 34px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -179,9 +181,13 @@ footer { margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line);
 
   <div class="section" id="guide"><h3>世界探索指南</h3></div>
   <div class="cards">
-    <a class="card wide" href="novel.html">
+    <a class="card wide half" href="novel.html">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7.3 4.5 4 4.5v13c3.3 0 6 .5 8 2 2-1.5 4.7-2 8-2v-13c-3.3 0-6 .5-8 2Z"/><path d="M12 6.5v13"/></svg>
       <span class="txt"><b>井誌</b><small>CHRONICLES</small><span>完整小說：年老的主角一層一層講給孩子聽，收錄《井誌》69 頁與全部過場。</span></span>
+    </a>
+    <a class="card wide half" href="guide.html">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h13l4-3v6l-4-1v2h-5l1 3h3v3H6v-3h3l1-3H7a4 4 0 0 1-4-4Z"/></svg>
+      <span class="txt"><b>鍛造圖解</b><small>FORGE GUIDE</small><span>拆解、裝備飛昇、詞綴重鑄、鑿孔與鑲嵌、熔核融合、灌注：一步一步附遊戲截圖與標示。</span></span>
     </a>
     <a class="card" href="codex.html">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a7 7 0 0 0-7 7c0 2.4 1.1 4.2 3 5.3V19a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-3.7c1.9-1.1 3-2.9 3-5.3a7 7 0 0 0-7-7Z"/><circle cx="9.3" cy="11" r="1.6"/><circle cx="14.7" cy="11" r="1.6"/><path d="M10.5 20v-2.5M13.5 20v-2.5"/></svg>

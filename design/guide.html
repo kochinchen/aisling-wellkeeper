@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鍛造圖解 — Aisling - Wellkeeper</title>
+<meta name="description" content="Aisling - Wellkeeper 的鍛造圖解：拆解、裝備飛昇、詞綴重鑄、鑿孔與鑲嵌、熔核融合、灌注，一步一步附遊戲截圖。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #15110C; --panel: #1D1812; --soft: #1A1611; --ink: #DED1BA; --gold: #D9B474; --gold-hi: #F2C66D;
+  --muted: #A38B66; --line: #493A28;
+  --r-normal: #e8e2d4; --r-magic: #8aa2ff; --r-rare: #f2d24b; --r-epic: #c298ff; --r-legendary: #ff9a3c; --r-mythic: #ff5c5c;
+  --serif: "Noto Serif TC", "Noto Serif", Georgia, serif; --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+body {
+  margin: 0; color: var(--ink); font: 16px/1.75 var(--sans);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .32 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--bg);
+}
+a { color: var(--gold); }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 14px clamp(16px, 3vw, 48px) 72px; }
+.a-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); }
+.a-top a { color: var(--muted); text-decoration: none; }
+.a-top a:hover { color: var(--gold); }
+.a-hero { text-align: center; padding: 34px 0 26px; border-bottom: 1px solid var(--line); }
+.a-hero svg { width: 46px; height: 46px; fill: none; stroke: var(--gold); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.a-hero h1 { margin: 8px 0 0; font: 700 clamp(34px, 6vw, 52px)/1.15 var(--serif); letter-spacing: .06em; color: var(--gold); }
+.a-hero .en { margin: 10px 0 0; font: 500 15px/1 "Cinzel", Georgia, serif; letter-spacing: .42em; color: var(--muted); }
+.a-hero .lead { max-width: 46em; margin: 16px auto 0; font-size: 15px; }
+
+/* 目錄：七張卡 */
+.toc { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 26px 0 8px; }
+.toc a { display: grid; gap: 2px; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; text-decoration: none; color: var(--ink); transition: border-color .25s, transform .25s; }
+.toc a:hover { border-color: var(--gold); transform: translateY(-2px); }
+.toc b { font: 700 17px/1.3 var(--serif); color: var(--gold); }
+.toc b i { font-style: normal; color: var(--muted); margin-right: 6px; font-family: "Cinzel", Georgia, serif; }
+.toc span { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+section { padding: 34px 0 10px; border-bottom: 1px solid var(--line); scroll-margin-top: 10px; }
+section:last-of-type { border-bottom: 0; }
+h2 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 6px; font: 700 clamp(24px, 3vw, 30px)/1.3 var(--serif); color: var(--gold); }
+h2 .no { font: 600 .8em/1 "Cinzel", Georgia, serif; color: var(--muted); }
+h2 .en { margin-left: auto; font: 500 13px/1 "Cinzel", Georgia, serif; letter-spacing: .3em; color: var(--muted); }
+h3 { margin: 26px 0 10px; font: 700 19px/1.4 var(--serif); color: var(--gold); }
+.why { max-width: 52em; margin: 0 0 6px; }
+.where { display: inline-flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+.where span { padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--muted); background: var(--soft); }
+.where b { color: var(--ink); font-weight: 500; }
+
+/* 圖＋步驟：寬畫面左右並排，窄畫面上下 */
+.step { display: grid; grid-template-columns: minmax(0, 620px) minmax(260px, 1fr); gap: 22px 30px; align-items: start; margin: 18px 0; }
+.step.wide { grid-template-columns: 1fr; }
+figure { margin: 0; }
+.shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; background: #000; }
+figcaption { margin-top: 6px; font-size: 13px; color: var(--muted); }
+ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 10px; }
+ol.steps li { position: relative; padding-left: 36px; }
+ol.steps li::before { counter-increment: s; content: counter(s); position: absolute; left: 0; top: 2px; width: 24px; height: 24px; border-radius: 50%; background: var(--gold-hi); color: #1a1209; font: 700 14px/24px var(--sans); text-align: center; }
+ol.steps li.plain::before { content: "•"; background: none; color: var(--gold); font-size: 20px; counter-increment: none; }
+ol.steps b { color: var(--gold-hi); font-weight: 700; }
+kbd { padding: 0 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: var(--soft); font: 500 13px/1.6 var(--sans); color: var(--ink); }
+
+/* 圖上的標示（scripts/forge-guide/build.py 產生） */
+.shot .bx { fill: rgb(242 198 109 / 8%); stroke: var(--gold-hi); stroke-width: 2.5; filter: drop-shadow(0 0 3px rgb(0 0 0 / 90%)); }
+.shot .bx.dash { stroke-dasharray: 6 4; fill: none; stroke-width: 2; }
+.shot .bd circle { fill: var(--gold-hi); stroke: #1a1209; stroke-width: 2; }
+.shot .bd text { fill: #1a1209; font: 700 14px var(--sans); text-anchor: middle; }
+.shot .lb rect { fill: rgb(14 10 6 / 92%); stroke: var(--gold-hi); stroke-width: 1.2; }
+.shot .lb text { fill: #fff3d6; font: 500 13px var(--sans); text-anchor: middle; }
+.shot .ar-u { fill: none; stroke: rgb(0 0 0 / 75%); stroke-width: 7; stroke-linecap: round; }
+.shot .ar { fill: none; stroke: var(--gold-hi); stroke-width: 3; stroke-linecap: round; }
+#ah path { fill: var(--gold-hi); }
+
+/* 規則與提示 */
+.box { margin: 14px 0; padding: 14px 18px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 5px; }
+.box h4 { margin: 0 0 6px; font: 700 16px/1.4 var(--serif); color: var(--gold); }
+.box p, .box ul { margin: 4px 0; }
+.box ul { padding-left: 1.2em; }
+.box.tip { border-left-color: #7bbf8a; }
+.box.tip h4 { color: #9fd8ac; }
+.box.warn { border-left-color: #d9735a; }
+.box.warn h4 { color: #f0a08c; }
+.tbl { overflow-x: auto; margin: 10px 0; }
+table { border-collapse: collapse; min-width: 100%; font-size: 14px; }
+th, td { padding: 7px 12px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; background: var(--soft); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.t-normal { color: var(--r-normal); } .t-magic { color: var(--r-magic); } .t-rare { color: var(--r-rare); }
+.t-epic { color: var(--r-epic); } .t-legendary { color: var(--r-legendary); } .t-mythic { color: var(--r-mythic); }
+
+/* 總覽的流程圖 */
+.flow { display: grid; grid-template-columns: auto auto 1fr; gap: 10px 14px; align-items: center; margin: 18px 0 6px; }
+.flow .src { grid-row: 1 / span 3; align-self: stretch; display: grid; place-items: center; }
+.node { padding: 8px 14px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); font-size: 14px; }
+.node b { font: 700 15px/1.4 var(--serif); color: var(--gold); }
+.node a { text-decoration: none; }
+.flow .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.flow .arr { color: var(--gold); font-size: 18px; }
+.flow .tag { font-size: 13px; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .step { grid-template-columns: 1fr; }
+  .flow { grid-template-columns: 1fr; }
+  .flow .src { grid-row: auto; }
+}
+</style>
+<style id="mobile-rwd">
+img, svg, video, canvas { max-width: 100%; }
+@media (max-width: 640px) {
+  table tr > :first-child { white-space: normal !important; max-width: 40vw; min-width: 5.5em; }
+  table :is(th, td) { padding-left: 8px; padding-right: 8px; }
+  pre, code { white-space: pre-wrap; word-break: break-word; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker></defs>
+</svg>
+<div class="wrap">
+  <header>
+    <div class="a-top"><span>Aisling — Wellkeeper</span><a href="./">返回主網站 ›</a></div>
+    <div class="a-hero">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h13l4-3v6l-4-1v2h-5l1 3h3v3H6v-3h3l1-3H7a4 4 0 0 1-4-4Z"/></svg>
+      <h1>鍛造圖解</h1>
+      <p class="en">FORGE GUIDE</p>
+      <p class="lead">打到的裝備不只是賣錢：拆成精華、熔成熔核、鑿孔鑲進喜歡的裝備，再用飛昇與重鑄把它一路帶到井底。這頁用遊戲畫面一步一步說明商人的六種處理方式，圖上的<b style="color:var(--gold-hi)">金框與編號</b>對應右邊的步驟。</p>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="目錄">
+    <a href="#start"><b><i>0</i>先找商人</b><span>商人在哪裡、資源從哪裡來</span></a>
+    <a href="#salvage"><b><i>1</i>拆解</b><span>不要的裝備換成精華</span></a>
+    <a href="#ascend"><b><i>2</i>飛昇</b><span>基底升到下一階</span></a>
+    <a href="#reroll"><b><i>3</i>詞綴重鑄</b><span>重抽一條不滿意的詞綴</span></a>
+    <a href="#drill"><b><i>4</i>鑿孔與鑲嵌</b><span>開孔、把熔核鑲進去</span></a>
+    <a href="#fusion"><b><i>5</i>熔核融合</b><span>2～4 件裝備熔成熔核</span></a>
+    <a href="#infuse"><b><i>6</i>灌注</b><span>武器與法杖互相繼承</span></a>
+  </nav>
+
+  <!-- 0 -->
+  <section id="start">
+    <h2><span class="no">0</span>先找到商人<span class="en">MERCHANT</span></h2>
+    <p class="why">所有鍛造都在商人那裡做（拆解與鑲嵌在背包裡就能做，不用找商人）。商人站在<b>每一層的樓梯口</b>與<b>中途存檔點</b>旁，身邊有一座燒著火的熔爐。走過去點他，左邊打開商人視窗、右邊自動打開背包。</p>
+    <div class="step">
+      <figure><svg class="shot" viewBox="0 0 560 300" role="img" aria-label="第 1 層樓梯口旁的商人、熔爐與共用倉庫"><image href="guide/merchant.webp" width="560" height="300"/><rect class="bx" x="236" y="113" width="56" height="86" rx="5"/><g class="bd"><circle cx="292" cy="113" r="11"/><text x="292" y="113" dy=".36em">1</text></g><g class="lb"><rect x="204.0" y="85" width="120" height="24" rx="4"/><text x="264.0" y="97" dy=".36em">商人：走過去點他</text></g><rect class="bx dash" x="236" y="196" width="54" height="44" rx="5"/><g class="lb"><rect x="186.0" y="206.0" width="42" height="24" rx="4"/><text x="207.0" y="218.0" dy=".36em">熔爐</text></g><rect class="bx dash" x="328" y="158" width="66" height="104" rx="5"/><g class="lb"><rect x="402.0" y="198.0" width="146" height="24" rx="4"/><text x="475.0" y="210.0" dy=".36em">共用倉庫（不是商人）</text></g></svg><figcaption>第 1 層的樓梯口：商人、熔爐，旁邊的木箱是三個存檔共用的倉庫。</figcaption></figure>
+      <ol class="steps">
+        <li>走到商人旁邊，<b>點商人</b>打開商店。</li>
+        <li class="plain">商人視窗上方有五個分頁：<b>購買</b>（含批次拆解）、賭博、<b>鍛造</b>（飛昇、詞綴重鑄、鑿孔）、<b>融合</b>、<b>灌注</b>。</li>
+        <li class="plain">背包用 <kbd>I</kbd> 開關。物品的操作都是「<b>點一下拿起來，再點一下放下去</b>」，不需要拖曳。</li>
+        <li class="plain">離商人太遠，商人視窗會自動關掉；放在鍛造格、融合台上的東西會自動回到背包。</li>
+      </ol>
+    </div>
+
+    <h3>總覽：一件裝備可以走哪些路</h3>
+    <div class="flow">
+      <div class="src"><div class="node"><b>打怪撿到的裝備</b></div></div>
+      <div class="tag">用不到的</div>
+      <div class="row"><span class="arr">→</span><a class="node" href="#salvage"><b>1 拆解</b></a><span class="arr">→</span><span class="node">武器精華・防具精華</span><span class="tag">付飛昇、鑿孔、融合的費用</span></div>
+      <div class="tag">用不到的</div>
+      <div class="row"><span class="arr">→</span><a class="node" href="#fusion"><b>5 熔核融合</b></a><span class="arr">→</span><span class="node">熔核</span><span class="arr">→</span><a class="node" href="#drill"><b>4 鑲進有孔的裝備</b></a></div>
+      <div class="tag">喜歡、要留的</div>
+      <div class="row"><span class="arr">→</span><a class="node" href="#drill"><b>4 鑿孔</b></a><a class="node" href="#reroll"><b>3 重鑄詞綴</b></a><a class="node" href="#ascend"><b>2 飛昇</b></a><a class="node" href="#infuse"><b>6 灌注</b></a><span class="tag">（武器）</span></div>
+    </div>
+
+    <h3>資源從哪裡來</h3>
+    <div class="step">
+      <figure><svg class="shot" viewBox="0 0 512 100" role="img" aria-label="背包最下方的金幣、武器精華、防具精華與飛昇碎片"><image href="guide/wallet.webp" width="512" height="100"/><rect class="bx" x="11" y="34" width="120" height="46" rx="5"/><rect class="bx" x="131" y="34" width="120" height="46" rx="5"/><rect class="bx" x="251" y="34" width="120" height="46" rx="5"/><rect class="bx" x="370" y="34" width="120" height="46" rx="5"/></svg><figcaption>背包最下方：金幣、武器精華、防具精華、飛昇碎片的持有數。</figcaption></figure>
+      <div class="tbl"><table>
+        <tr><th>資源</th><th>怎麼拿到</th><th>用在</th></tr>
+        <tr><td>金幣</td><td>打怪、寶箱、賣裝備</td><td>所有鍛造</td></tr>
+        <tr><td>武器精華</td><td>拆解武器</td><td>飛昇武器、融合（武器較多時）</td></tr>
+        <tr><td>防具精華</td><td>拆解防具、盾牌、戒指、護身符</td><td>飛昇防具、<b>鑿孔</b>（武器也用防具精華）、融合（防具較多時）</td></tr>
+        <tr><td>飛昇碎片</td><td>打倒樓層魔王：80% 機率掉 1～3 片</td><td>飛昇到第 5 階以上</td></tr>
+        <tr><td>熔核</td><td>在商人<a href="#fusion">融合</a>產生</td><td>鑲進裝備的孔、灌注（法杖純核）</td></tr>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- 1 -->
+  <section id="salvage">
+    <h2><span class="no">1</span>拆解<span class="en">SALVAGE</span></h2>
+    <p class="why">把用不到的裝備拆成精華。武器 → 武器精華；防具、盾牌與飾品 → 防具精華。稀有度越高拆出越多。有兩種做法：一件一件挑（背包的拆解區），或一次拆掉某些顏色的全部裝備（商人的批次拆解）。</p>
+    <div class="where"><span>在哪裡：<b>背包</b>下方的拆解區</span><span>或 <b>商人 › 購買 › 批次拆解</b></span></div>
+
+    <h3>做法 A：背包的拆解區（自己挑）</h3>
+    <div class="step">
+      <figure><svg class="shot" viewBox="0 0 512 440" role="img" aria-label="背包下方的拆解區"><image href="guide/salvage.webp" width="512" height="440"/><rect class="bx dash" x="345" y="66" width="145" height="50" rx="5"/><g class="bd"><circle cx="345" cy="116" r="11"/><text x="345" y="116" dy=".36em">1</text></g><g class="lb"><rect x="357.5" y="38" width="120" height="24" rx="4"/><text x="417.5" y="50" dy=".36em">原本放裝備的格子</text></g><path class="ar-u" d="M394.0 114.0Q184.6 188.0 84.0 386.0"/><path class="ar" d="M394.0 114.0Q184.6 188.0 84.0 386.0" marker-end="url(#ah)"/><rect class="bx" x="11" y="380" width="479" height="50" rx="5"/><g class="bd"><circle cx="11" cy="430" r="11"/><text x="11" y="430" dy=".36em">2</text></g><rect class="bx" x="11" y="348" width="95" height="30" rx="5"/><g class="bd"><circle cx="11" cy="348" r="11"/><text x="11" y="348" dy=".36em">3</text></g><rect class="bx" x="110" y="351" width="292" height="25" rx="5"/><g class="bd"><circle cx="256.0" cy="351" r="11"/><text x="256.0" y="351" dy=".36em">4</text></g><rect class="bx" x="402" y="347" width="58" height="32" rx="5"/><g class="bd"><circle cx="460" cy="347" r="11"/><text x="460" y="347" dy=".36em">5</text></g></svg><figcaption>背包往下捲就是拆解區；四件裝備已經放進去。</figcaption></figure>
+      <ol class="steps">
+        <li>在背包<b>點一下</b>要拆的裝備，拿起來。</li>
+        <li>點拆解區的<b>空格</b>放進去，最多 10 件；放錯了就點那一格拿回來。</li>
+        <li>拆解區可以收合：點標題「<b>拆解區</b>」或右邊的箭頭展開。</li>
+        <li>這裡會寫<b>預計</b>拿到多少精華。</li>
+        <li>按「<b>拆掉</b>」，確認後裝備消失、換成精華（不能復原）。</li>
+      </ol>
+    </div>
+
+    <h3>做法 B：批次拆解（一次拆一種顏色以下）</h3>
+    <div class="step">
+      <figure><svg class="shot" viewBox="0 0 602 300" role="img" aria-label="商人購買頁的批次拆解"><image href="guide/bulk.webp" width="602" height="300"/><rect class="bx" x="11" y="57" width="119" height="40" rx="5"/><g class="bd"><circle cx="11" cy="57" r="11"/><text x="11" y="57" dy=".36em">1</text></g><rect class="bx" x="302" y="172" width="289" height="40" rx="5"/><g class="bd"><circle cx="302" cy="172" r="11"/><text x="302" y="172" dy=".36em">2</text></g><rect class="bx" x="11" y="216" width="580" height="76" rx="5"/><g class="bd"><circle cx="11" cy="216" r="11"/><text x="11" y="216" dy=".36em">3</text></g></svg><figcaption>商人的購買頁。上面那排「批次販售 / 批次拆解」切換後，下面三張卡是同一組級距。</figcaption></figure>
+      <ol class="steps">
+        <li>打開商人，停在<b>購買</b>頁。</li>
+        <li>點「<b>批次拆解</b>」。</li>
+        <li>點一張卡：<b>普通</b>、<b>普通＋魔法</b>或<b>普通＋魔法＋稀有</b>，確認框會列出件數與預計的精華，按「拆解」。</li>
+      </ol>
+    </div>
+
+    <div class="tbl"><table>
+      <tr><th>稀有度</th><th class="num">拆一件得到的精華</th></tr>
+      <tr><td class="t-normal">白（普通）</td><td class="num">1～2</td></tr>
+      <tr><td class="t-magic">藍（魔法）</td><td class="num">2～4</td></tr>
+      <tr><td class="t-rare">黃（稀有）</td><td class="num">4～7</td></tr>
+      <tr><td class="t-epic">紫（史詩）</td><td class="num">7～11</td></tr>
+      <tr><td class="t-legendary">橘（傳奇）</td><td class="num">11～15</td></tr>
+      <tr><td class="t-mythic">紅（神話）</td><td class="num">16～20</td></tr>
+    </table></div>
+    <div class="box tip"><h4>不會拆到的東西</h4><p>批次拆解與批次販售只動白、藍、黃裝；<b>鑲著熔核的裝備</b>和<b>點了星號鎖定</b>的裝備都會留在背包。要處理它們，先右鍵取下熔核，或再點一次星號解鎖。</p></div>
+  </section>
+
+  <!-- 2 -->
+  <section id="ascend">
+    <h2><span class="no">2</span>裝備飛昇<span class="en">ASCEND</span></h2>
+    <p class="why">早期撿到的好裝備，到了深層基礎攻防跟不上？飛昇把它的<b>基底升到下一階</b>（同一種武器或部位，最高第 8 階），名稱、詞綴、主倍率、傳奇效果、孔與鑲好的熔核<b>全部保留</b>。戒指與護身符沒有階級，不能飛昇。</p>
+    <div class="where"><span>在哪裡：<b>商人 › 鍛造 › 飛昇</b></span></div>
+    <div class="step">
+      <figure><svg class="shot" viewBox="0 0 602 452" role="img" aria-label="鍛造頁的飛昇"><image href="guide/ascend.webp" width="602" height="452"/><rect class="bx" x="241" y="57" width="119" height="40" rx="5"/><g class="bd"><circle cx="241" cy="57" r="11"/><text x="241" y="57" dy=".36em">1</text></g><rect class="bx" x="11" y="146" width="56" height="56" rx="5"/><g class="bd"><circle cx="11" cy="146" r="11"/><text x="11" y="146" dy=".36em">2</text></g><rect class="bx" x="11" y="208" width="192" height="40" rx="5"/><g class="bd"><circle cx="11" cy="208" r="11"/><text x="11" y="208" dy=".36em">3</text></g><rect class="bx" x="11" y="272" width="580" height="60" rx="5"/><g class="bd"><circle cx="11" cy="272" r="11"/><text x="11" y="272" dy=".36em">4</text></g><rect class="bx" x="11" y="357" width="580" height="44" rx="5"/><g class="bd"><circle cx="11" cy="357" r="11"/><text x="11" y="357" dy=".36em">5</text></g><rect class="bx" x="11" y="403" width="580" height="42" rx="5"/><g class="bd"><circle cx="11" cy="403" r="11"/><text x="11" y="403" dy=".36em">6</text></g></svg><figcaption>稀有的騎士板甲（第 3 階）準備升成符文戰甲（第 4 階）。</figcaption></figure>
+      <ol class="steps">
+        <li>打開商人，點「<b>鍛造</b>」分頁。</li>
+        <li>在背包點裝備拿起來，再點<b>鍛造格</b>放進去（「× 取下」拿回背包）。</li>
+        <li>確認下面選的是「<b>飛昇</b>」。</li>
+        <li>左邊是現在的基底，右邊是飛昇後；下面一行說明升到第幾階，和之後需要的角色等級。</li>
+        <li>費用：金幣與精華（防具用防具精華、武器用武器精華），括號裡是你持有的數量，不夠會變紅。</li>
+        <li>按「<b>飛昇</b>」。</li>
+      </ol>
+    </div>
+    <div class="tbl"><table>
+      <tr><th>升到</th><th class="num">金幣（白裝）</th><th class="num">精華（白裝）</th><th class="num">飛昇碎片</th></tr>
+      <tr><td>第 2 階</td><td class="num">1,200</td><td class="num">22</td><td class="num">—</td></tr>
+      <tr><td>第 3 階</td><td class="num">1,680</td><td class="num">28</td><td class="num">—</td></tr>
+      <tr><td>第 4 階</td><td class="num">2,160</td><td class="num">34</td><td class="num">—</td></tr>
+      <tr><td>第 5 階</td><td class="num">2,640</td><td class="num">40</td><td class="num">1</td></tr>
+      <tr><td>第 6 階</td><td class="num">3,120</td><td class="num">46</td><td class="num">2</td></tr>
+      <tr><td>第 7 階</td><td class="num">3,600</td><td class="num">52</td><td class="num">3</td></tr>
+      <tr><td>第 8 階</td><td class="num">4,080</td><td class="num">58</td><td class="num">4</td></tr>
+    </table></div>
+    <div class="box"><h4>稀有度越高越貴</h4><p>金幣再乘：<span class="t-normal">白 ×1</span>、<span class="t-magic">藍 ×1.5</span>、<span class="t-rare">黃 ×2.5</span>、<span class="t-epic">紫 ×4</span>、<span class="t-legendary">橘 ×6</span>、<span class="t-mythic">紅 ×10</span>；精華再乘：白、藍 ×1、黃 ×1.2、紫 ×1.5、橘 ×2、紅 ×2.5。碎片不乘。例如圖中的黃色盔甲升第 4 階：金幣 2,160 × 2.5 = 5,400、防具精華 34 × 1.2 ≈ 41。</p></div>
+    <div class="box tip"><h4>什麼時候飛昇</h4><p>飛昇最適合<b>已經鑿好孔、鑲好熔核</b>的裝備：熔核與孔都會跟著走，等於把整套投資一起帶到下一階。飛昇後的需求等級會提高，先看第 4 步那行字。</p></div>
+  </section>
+
+  <!-- 3 -->
+  <section id="reroll">
+    <h2><span class="no">3</span>詞綴重鑄<span class="en">REFORGE</span></h2>
+    <p class="why">一件裝備大致滿意，只有一條詞綴不想要？重鑄<b>只重抽你選的那一條</b>，其他詞綴不變。新的詞綴從同一類裡抽（一般詞綴抽一般、強屬性抽強屬性），也可能抽到同一條、只換數值。</p>
+    <div class="where"><span>在哪裡：<b>商人 › 鍛造 › 詞綴重鑄</b></span></div>
+    <div class="step">
+      <figure><svg class="shot" viewBox="0 0 602 420" role="img" aria-label="鍛造頁的詞綴重鑄"><image href="guide/reroll.webp" width="602" height="420"/><rect class="bx" x="11" y="146" width="56" height="56" rx="5"/><g class="bd"><circle cx="11" cy="146" r="11"/><text x="11" y="146" dy=".36em">1</text></g><rect class="bx" x="205" y="208" width="192" height="40" rx="5"/><g class="bd"><circle cx="205" cy="208" r="11"/><text x="205" y="208" dy=".36em">2</text></g><rect class="bx" x="11" y="299" width="514" height="112" rx="5"/><g class="bd"><circle cx="11" cy="299" r="11"/><text x="11" y="299" dy=".36em">3</text></g><rect class="bx" x="524" y="297" width="70" height="116" rx="5"/><g class="bd"><circle cx="594" cy="297" r="11"/><text x="594" y="297" dy=".36em">4</text></g></svg><figcaption>每一條詞綴右邊都有自己的價格。</figcaption></figure>
+      <ol class="steps">
+        <li>和飛昇一樣，把裝備放進<b>鍛造格</b>。</li>
+        <li>點「<b>詞綴重鑄</b>」。</li>
+        <li>列出這件裝備的每一條詞綴。<b>◆</b> 開頭的是強屬性；標「固定」的是紫裝名稱決定的強屬性，不能重鑄。</li>
+        <li>點想換掉那一條右邊的<b>價格</b>，馬上重抽（不會再問一次）。</li>
+      </ol>
+    </div>
+    <div class="step">
+      <figure><svg class="shot" viewBox="0 0 602 172" role="img" aria-label="重鑄一次之後"><image href="guide/reroll-after.webp" width="602" height="172"/><rect class="bx" x="11" y="5" width="214" height="26" rx="5"/><g class="lb"><rect x="233.0" y="6.0" width="107" height="24" rx="4"/><text x="286.5" y="18.0" dy=".36em">記錄重鑄了幾次</text></g><rect class="bx" x="11" y="79" width="144" height="32" rx="5"/><g class="lb"><rect x="163.0" y="83.0" width="94" height="24" rx="4"/><text x="210.0" y="95.0" dy=".36em">這一條換掉了</text></g><rect class="bx" x="524" y="51" width="70" height="116" rx="5"/><g class="lb"><rect x="435.0" y="97.0" width="81" height="24" rx="4"/><text x="475.5" y="109.0" dy=".36em">下一次更貴</text></g></svg><figcaption>重鑄「毒素抗性」後變成「+9 防禦」；每條的價格都漲了 50%。</figcaption></figure>
+      <ol class="steps">
+        <li class="plain">標題會記下已重鑄幾次。<b>每重鑄一次，這件裝備之後的重鑄都再貴 50%</b>（不論重鑄哪一條）。</li>
+        <li class="plain">價格：(400 ＋ 50 × 物品等級) × 稀有度倍率（白 1、藍 0.8、黃 1.8、紫 2.8、橘 4.5、紅 7），強屬性再 × 1.5。</li>
+        <li class="plain">例：物品等級 40 的黃裝第一次 4,320 金幣，第二次 6,480。</li>
+      </ol>
+    </div>
+    <div class="box"><h4>橘、紅裝備</h4><p>傳奇與神話的特殊效果是固定的，重鑄只會在設計好的範圍內<b>重擲數值</b>，不會換成別的效果。</p></div>
+  </section>
+
+  <!-- 4 -->
+  <section id="drill">
+    <h2><span class="no">4</span>鑿孔與鑲嵌<span class="en">SOCKETS</span></h2>
+    <p class="why">熔核要鑲在裝備的孔裡。孔數上限和稀有度<b>相反</b>：白裝最多 5 孔、藍 4、黃 3、紫 2、橘 1、紅裝不能打孔。白、藍、黃裝掉下來時可能已經有 0～2 個孔，紫裝以上掉下來都沒有孔，要自己鑿。武器、盾牌、頭盔、盔甲、手套、鞋子可以鑿孔；戒指與護身符不行。</p>
+    <div class="where"><span>鑿孔：<b>商人 › 鍛造 › 鑿孔</b></span><span>鑲嵌：<b>背包</b>（不用找商人）</span></div>
+
+    <h3>鑿孔</h3>
+    <div class="step">
+      <figure><svg class="shot" viewBox="0 0 602 360" role="img" aria-label="鍛造頁的鑿孔"><image href="guide/drill.webp" width="602" height="360"/><rect class="bx" x="11" y="146" width="56" height="56" rx="5"/><g class="bd"><circle cx="11" cy="146" r="11"/><text x="11" y="146" dy=".36em">1</text></g><rect class="bx" x="399" y="208" width="192" height="40" rx="5"/><g class="bd"><circle cx="399" cy="208" r="11"/><text x="399" y="208" dy=".36em">2</text></g><rect class="bx" x="11" y="251" width="580" height="26" rx="5"/><g class="bd"><circle cx="11" cy="251" r="11"/><text x="11" y="251" dy=".36em">3</text></g><rect class="bx" x="11" y="307" width="580" height="42" rx="5"/><g class="bd"><circle cx="11" cy="307" r="11"/><text x="11" y="307" dy=".36em">4</text></g></svg><figcaption>黃裝最多 3 孔，現在 0 孔。</figcaption></figure>
+      <ol class="steps">
+        <li>把裝備放進<b>鍛造格</b>。</li>
+        <li>點「<b>鑿孔</b>」。</li>
+        <li>這裡顯示<b>目前孔數 / 上限</b>，下面一行是規則。</li>
+        <li>按「<b>鑿孔：● 金幣・防具精華</b>」，一次多一個孔。</li>
+      </ol>
+    </div>
+    <div class="step">
+      <figure><svg class="shot" viewBox="0 0 602 155" role="img" aria-label="鑿了兩個孔之後"><image href="guide/drill-after.webp" width="602" height="155"/><rect class="bx" x="11" y="5" width="214" height="26" rx="5"/><g class="lb"><rect x="233.0" y="6.0" width="107" height="24" rx="4"/><text x="286.5" y="18.0" dy=".36em">2 / 3 孔</text></g><rect class="bx" x="11" y="51" width="580" height="52" rx="5"/><rect class="bx" x="11" y="104" width="580" height="42" rx="5"/></svg><figcaption>鑿了兩次：兩個空孔，第三孔的費用是第一孔的 3 倍。</figcaption></figure>
+      <ol class="steps">
+        <li class="plain">第 n 個孔：金幣 60 × 物品等級 × n、防具精華 3 × n（武器也付防具精華）。</li>
+        <li class="plain">例：物品等級 40，第 1 孔 2,400 金幣＋3 防具精華；第 3 孔 7,200 金幣＋9 防具精華。</li>
+        <li class="plain">鑿到上限後按鈕就不會出現了。</li>
+      </ol>
+    </div>
+
+    <h3>鑲嵌熔核（在背包）</h3>
+    <div class="step">
+      <figure><svg class="shot" viewBox="0 0 512 180" role="img" aria-label="拿著熔核，點有空孔的裝備鑲進去"><image href="guide/socket.webp" width="512" height="180"/><rect class="bx" x="202" y="70" width="50" height="50" rx="5"/><g class="bd"><circle cx="202" cy="70" r="11"/><text x="202" y="70" dy=".36em">1</text></g><g class="lb"><rect x="186.5" y="124" width="81" height="24" rx="4"/><text x="227.0" y="136" dy=".36em">點熔核拿起</text></g><path class="ar-u" d="M242.0 64.0Q278.6 6.6 308.0 68.0"/><path class="ar" d="M242.0 64.0Q278.6 6.6 308.0 68.0" marker-end="url(#ah)"/><rect class="bx" x="297" y="70" width="50" height="50" rx="5"/><g class="bd"><circle cx="297" cy="70" r="11"/><text x="297" y="70" dy=".36em">2</text></g><g class="lb"><rect x="355.0" y="83.0" width="107" height="24" rx="4"/><text x="408.5" y="95.0" dy=".36em">點有空孔的裝備</text></g></svg><figcaption>拿著熔核時，背包會提示「點有空孔的裝備鑲入」。</figcaption></figure>
+      <ol class="steps">
+        <li>在背包<b>點熔核</b>拿起來。</li>
+        <li><b>點有空孔的裝備</b>（背包裡或身上穿著的都可以），熔核就鑲進去了。</li>
+        <li class="plain">熔核的物品等級不能高於角色等級，太高的鑲不上去。</li>
+      </ol>
+    </div>
+    <div class="step">
+      <figure><svg class="shot" viewBox="0 0 360 320" role="img" aria-label="鑲好熔核後的裝備說明"><image href="guide/socketed.webp" width="360" height="320"/><rect class="bx" x="28" y="175" width="300" height="42" rx="5"/><g class="bd"><circle cx="28" cy="175" r="11"/><text x="28" y="175" dy=".36em">1</text></g><rect class="bx" x="156" y="210" width="68" height="24" rx="5"/><g class="bd"><circle cx="224" cy="210" r="11"/><text x="224" y="210" dy=".36em">2</text></g><rect class="bx" x="136" y="260" width="80" height="40" rx="5"/><g class="bd"><circle cx="136" cy="260" r="11"/><text x="136" y="260" dy=".36em">3</text></g></svg><figcaption>滑鼠移到裝備上看說明：橘色那行是鑲進去的熔核，下面的六角形是每個孔。</figcaption></figure>
+      <ol class="steps">
+        <li>裝備說明裡多了一行<b>熔核的效果</b>。</li>
+        <li><b>◇ 空孔</b>是還沒鑲的孔。</li>
+        <li>最下面每個孔一格：鑲了熔核的顯示熔核，空的是六角框。</li>
+        <li class="plain">想換熔核：<b>右鍵點這件裝備</b>，最後鑲入的那顆會回到背包（熔核不會壞），一次取一顆。</li>
+      </ol>
+    </div>
+    <div class="box tip"><h4>同核加成</h4><p>孔鑿到這個稀有度的上限（至少 2 孔）、<b>全部鑲滿、而且每顆都是同一種熔核</b>：這件裝備上熔核的主屬性、武器傷害與印記再乘（1 ＋ 孔數 × 10%）。白裝 5 孔鑲滿同一種核就是 ×1.5，鑿滿的白裝可以打造成不輸傳奇的裝備。</p></div>
+  </section>
+
+  <!-- 5 -->
+  <section id="fusion">
+    <h2><span class="no">5</span>熔核融合<span class="en">FUSION</span></h2>
+    <p class="why">把 2～4 件用不到的武器或防具熔成一顆<b>熔核</b>。熔核的種類由投入的裝備投票決定（武器 → 攻擊類的核、防具與盾牌 → 防護類的核）；<b>四件同一種類</b>（例如四把法杖）會融出<b>純核</b>，多一條屬性。</p>
+    <div class="where"><span>在哪裡：<b>商人 › 融合</b></span></div>
+    <div class="step">
+      <figure><svg class="shot" viewBox="0 0 602 496" role="img" aria-label="融合頁：四件裝備與一件飾品放上融合台"><image href="guide/fusion.webp" width="602" height="496"/><rect class="bx" x="357" y="57" width="119" height="40" rx="5"/><g class="bd"><circle cx="357" cy="57" r="11"/><text x="357" y="57" dy=".36em">1</text></g><rect class="bx" x="129" y="144" width="59" height="124" rx="5"/><g class="bd"><circle cx="188" cy="144" r="11"/><text x="188" y="144" dy=".36em">2</text></g><rect class="bx" x="378" y="144" width="59" height="124" rx="5"/><g class="bd"><circle cx="378" cy="144" r="11"/><text x="378" y="144" dy=".36em">2</text></g><rect class="bx" x="35" y="168" width="57" height="68" rx="5"/><g class="bd"><circle cx="35" cy="168" r="11"/><text x="35" y="168" dy=".36em">3</text></g><rect class="bx" x="11" y="271" width="580" height="218" rx="5"/><g class="bd"><circle cx="11" cy="271" r="11"/><text x="11" y="271" dy=".36em">4</text></g><rect class="bx" x="567" y="103" width="26" height="26" rx="5"/><g class="bd"><circle cx="593" cy="103" r="11"/><text x="593" y="103" dy=".36em">5</text></g></svg><figcaption>白劍、黃劍、藍弓、橘斧放上融合台，左邊加一枚黃色戒指。</figcaption></figure>
+      <ol class="steps">
+        <li>打開商人，點「<b>融合</b>」分頁。</li>
+        <li>在背包點裝備拿起來，點融合台的<b>裝備 1～4</b> 放進去（至少 2 件；戒指與護身符不能放這裡）。</li>
+        <li>左右兩端的<b>飾品</b>格可以放戒指或護身符（藍色以上），只會提高「印記」的機率，可以不放。</li>
+        <li><b>預覽</b>：「一定會是」列出核種、核階、核色與屬性條數；「有機會」列出印記與副屬性的機率。</li>
+        <li>標題旁的 <b>?</b> 滑過去看完整說明。</li>
+      </ol>
+    </div>
+    <div class="step">
+      <figure><svg class="shot" viewBox="0 0 602 322" role="img" aria-label="融合頁下方：鑲嵌預覽、警告、費用與融合按鈕"><image href="guide/fusion-bottom.webp" width="602" height="322"/><rect class="bx" x="11" y="8" width="580" height="133" rx="5"/><g class="bd"><circle cx="11" cy="8" r="11"/><text x="11" y="8" dy=".36em">6</text></g><rect class="bx" x="11" y="145" width="580" height="75" rx="5"/><g class="bd"><circle cx="11" cy="145" r="11"/><text x="11" y="145" dy=".36em">7</text></g><rect class="bx" x="11" y="216" width="580" height="49" rx="5"/><g class="bd"><circle cx="11" cy="216" r="11"/><text x="11" y="216" dy=".36em">8</text></g><rect class="bx" x="11" y="271" width="580" height="43" rx="5"/><g class="bd"><circle cx="11" cy="271" r="11"/><text x="11" y="271" dy=".36em">9</text></g></svg><figcaption>往下捲：鑲嵌預覽、警告、費用與融合按鈕。</figcaption></figure>
+      <ol class="steps" start="6" style="counter-reset: s 5">
+        <li><b>鑲嵌預覽</b>：點部位分頁，看這顆核鑲在武器、頭盔、盔甲…時的主屬性範圍。</li>
+        <li><b>紅色警告</b>：投入傳奇 / 神話裝備（融合後無法復原）、拿掉哪一件會降低核色。</li>
+        <li><b>費用</b>：金幣與精華（武器多付武器精華、防具多付防具精華）。</li>
+        <li>按「<b>融合</b>」；有投入橘、紅裝時會再確認一次。</li>
+      </ol>
+    </div>
+    <div class="step">
+      <figure><svg class="shot" viewBox="0 0 602 260" role="img" aria-label="融合出來的熔核"><image href="guide/fusion-result.webp" width="602" height="260"/></svg><figcaption>融合結果：史詩色的 T5 銳核，還帶著橘斧「裂山」的印記。</figcaption></figure>
+      <ol class="steps">
+        <li class="plain">熔核直接放進背包，按「<b>收下</b>」關掉結果。</li>
+        <li class="plain">接著照<a href="#drill">第 4 節</a>把它鑲進有孔的裝備。</li>
+      </ol>
+    </div>
+    <div class="tbl"><table>
+      <tr><th>決定什麼</th><th>看什麼</th></tr>
+      <tr><td>核階 T1～T5</td><td>投入裝備的平均物品等級：每 8 級一階，32 級以上是 T5</td></tr>
+      <tr><td>核色（稀有度）</td><td>投入裝備的稀有度加總，越稀有越好；預覽會寫「距下一色還差多少」</td></tr>
+      <tr><td>屬性條數</td><td>核色越高越多；四件同一種類（純核）再多一條</td></tr>
+      <tr><td>印記</td><td>投入橘色傳奇裝備才有機會：每件 35%，飾品再加，最高 85%；成功時傳奇的招牌能力 × 0.7 變成熔核上的印記</td></tr>
+      <tr><td>費用</td><td>金幣 120 ＋ 25 × 物品等級總和；精華 6 ＋ 每件（物品等級 ÷ 6，無條件進位）</td></tr>
+    </table></div>
+    <div class="box tip"><h4>喜歡的傳奇能力不必綁在同一把武器上</h4><p>把橘裝熔掉、拿到它的印記，鑲在其他裝備上照樣生效。投入越多件橘裝，印記機率越高；預覽的「可能印記」會列出可能是哪一個。</p></div>
+  </section>
+
+  <!-- 6 -->
+  <section id="infuse">
+    <h2><span class="no">6</span>灌注<span class="en">INFUSION</span></h2>
+    <p class="why">讓劍、斧、弓也能放魔法，或讓法杖打出武器傷害。灌注有兩個方向：</p>
+    <div class="tbl"><table>
+      <tr><th>被灌注（中間）</th><th>來源（左邊）</th><th>純核（右邊 2～6 顆）</th><th>得到</th></tr>
+      <tr><td>劍、斧、弓</td><td>一把<b>法杖</b></td><td>法杖純核</td><td>法杖的法術強度 × 繼承率</td></tr>
+      <tr><td>法杖</td><td>一把<b class="t-mythic">紅色</b>劍、斧或弓</td><td>那種武器的純核（丟紅劍就要劍的純核）</td><td>紅色武器的武器傷害 × 繼承率</td></tr>
+    </table></div>
+    <div class="where"><span>在哪裡：<b>商人 › 灌注</b></span><span>純核：用<a href="#fusion">融合</a>把四件同種類的武器熔成一顆</span></div>
+    <div class="step">
+      <figure><svg class="shot" viewBox="0 0 602 424" role="img" aria-label="灌注頁：法杖、要灌注的弓、六顆法杖純核"><image href="guide/infuse.webp" width="602" height="424"/><rect class="bx" x="472" y="57" width="119" height="40" rx="5"/><g class="bd"><circle cx="472" cy="57" r="11"/><text x="472" y="57" dy=".36em">1</text></g><rect class="bx" x="191" y="175" width="58" height="58" rx="5"/><g class="bd"><circle cx="191" cy="175" r="11"/><text x="191" y="175" dy=".36em">2</text></g><rect class="bx" x="42" y="175" width="58" height="58" rx="5"/><g class="bd"><circle cx="42" cy="175" r="11"/><text x="42" y="175" dy=".36em">3</text></g><rect class="bx" x="333" y="145" width="178" height="120" rx="5"/><g class="bd"><circle cx="333" cy="145" r="11"/><text x="333" y="145" dy=".36em">4</text></g><rect class="bx" x="11" y="271" width="580" height="96" rx="5"/><g class="bd"><circle cx="11" cy="271" r="11"/><text x="11" y="271" dy=".36em">5</text></g><rect class="bx" x="11" y="371" width="580" height="43" rx="5"/><g class="bd"><circle cx="11" cy="371" r="11"/><text x="11" y="371" dy=".36em">6</text></g></svg><figcaption>紫法杖（左）灌進黃弓（中），右邊放滿六顆橘色的法杖純核。</figcaption></figure>
+      <ol class="steps">
+        <li>打開商人，點「<b>灌注</b>」分頁。</li>
+        <li>中間放<b>要灌注的武器</b>（劍、斧、弓，或法杖）。</li>
+        <li>左邊放<b>來源</b>：一把法杖（或紅色的劍、斧、弓）。</li>
+        <li>右邊放 <b>2～6 顆純核</b>：要 T3 以上、紫色以上。顆數越多、核階與核色越高，繼承率越好。</li>
+        <li><b>灌注預覽</b>：來源的法術強度（或武器傷害），以及灌注後得到什麼。</li>
+        <li>按「<b>灌注</b>」，確認後來源與純核消失。</li>
+      </ol>
+    </div>
+    <div class="step">
+      <figure><svg class="shot" viewBox="0 0 602 365" role="img" aria-label="灌注完成"><image href="guide/infuse-result.webp" width="602" height="365"/><rect class="bx" x="11" y="140" width="580" height="38" rx="5"/><rect class="bx" x="191" y="44" width="58" height="58" rx="5"/><g class="lb"><rect x="257.0" y="61.0" width="81" height="24" rx="4"/><text x="297.5" y="73.0" dy=".36em">弓帶著灌注</text></g></svg><figcaption>這次擲到 97%：弓多了 +128 法術強度。</figcaption></figure>
+      <ol class="steps">
+        <li class="plain">繼承率<b>每次自己擲</b>，結果會寫在這裡，也會顯示在武器的說明。</li>
+        <li class="plain">不滿意可以再灌一次，但<b>重新灌注會整個覆蓋</b>，結果可能比原本差。</li>
+      </ol>
+    </div>
+    <div class="box warn"><h4>灌注前注意</h4><ul>
+      <li>來源武器與純核灌完就沒了，拆開也拿不回來。</li>
+      <li>要灌注的武器如果鑲著熔核，<b>先右鍵把熔核取下</b>；孔數不變，灌完再鑲回去。</li>
+      <li>近戰砍怪、順手丟火球的魔劍士，邊射箭邊落雷的魔弓手，都從這裡開始。</li>
+    </ul></div>
+  </section>
+
+  <p style="margin-top:30px;text-align:center;color:var(--muted);font-size:13px">畫面取自遊戲 v0.8.3。<a href="./">回到世界指南</a> · <a href="items.html">裝備圖鑑</a> · <a href="growth.html">角色成長模擬（融合試算）</a></p>
+</div>
+</body>
+</html>

@@ -90,6 +90,7 @@ I 背包、C 角色、T 技能、U 任務本、Y 井誌、K 怪物圖鑑、O 裝
 | [裝備圖鑑](https://aisling.billchen-kc-viz.com/design/items.html) | 稀有度、掉落機率、裝備基底、詞綴、傳奇與神話裝備、熔核、地牢遺物 |
 | [角色成長模擬](https://aisling.billchen-kc-viz.com/design/growth.html) | 成長表、技能點模擬器、Combo 測試、融合試算 |
 | [組合技圖鑑](https://aisling.billchen-kc-viz.com/design/combos.html) | Q～R 四組連段的組合技規則與所有會觸發的排列 |
+| [鍛造圖解](https://aisling.billchen-kc-viz.com/design/guide.html) | 拆解、飛昇、詞綴重鑄、鑿孔與鑲嵌、熔核融合、灌注，一步一步附遊戲截圖 |
 | [井誌（小說）](https://aisling.billchen-kc-viz.com/design/novel.html) | 完整小說：年老的主角一層一層講給孩子聽 |
 
 這裡只放打包好的遊戲與上面這些文件。

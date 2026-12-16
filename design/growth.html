@@ -8,6 +8,7 @@ img, svg, video, canvas { max-width: 100%; }
 </style>
 </head><body>
 <title>Aisling - Wellkeeper 角色成長模擬</title>
+<meta name="claude:search" content="ARPG 角色成長模擬器：Lv1～70 成長表、技能樹加點、屬性與裝備的角色數值、五類精通（戰意、瞄準、元素共鳴、備戰、調和）與三段 Combo 傷害測試。點技能格加點，即時看到攻擊力、承受傷害與連段結果。黑金配色的遊戲設計文件。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -383,6 +384,26 @@ th, td { padding: 7px 9px; }
   .gear label { display: grid; grid-template-columns: 6em minmax(0, 1fr) 1.2em minmax(0, 1fr); align-items: center; gap: 6px; flex-wrap: nowrap; }
   .gear input, .gear select { width: 100%; box-sizing: border-box; }
 }
+/* 五類精通（2026-12-16）：技能樹下方，跟著技能樹的類別分頁 */
+.mastery-panel .m-bar { position: relative; height: 6px; border-radius: 3px; background: var(--soft); margin: 4px 0 18px; }
+.mastery-panel .m-bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--accent); }
+.mastery-panel .m-bar > span { position: absolute; top: 10px; transform: translateX(-50%); font-size: 11px; color: var(--muted); white-space: nowrap; }
+.mastery-panel .m-bar > span::before { content: ''; position: absolute; left: 50%; top: -14px; width: 2px; height: 10px; background: var(--line); }
+.mastery-panel .m-bar > span.on { color: var(--accent); }
+.mastery-panel .m-bar > span:last-child { transform: translateX(-100%); }
+.mastery-panel .m-bar > span:last-child::before { left: auto; right: 0; }
+.mastery-panel .m-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mastery-panel .m-step { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; align-content: start; opacity: 0.62; }
+.mastery-panel .m-step.on { opacity: 1; border-color: var(--accent); }
+.mastery-panel .m-step h4 { margin: 0; font-size: 15px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.mastery-panel .m-step h4 small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.mastery-panel .m-step.on h4 small { color: var(--accent); }
+.mastery-panel .m-step p { margin: 0; font-size: 13px; }
+.mastery-panel .m-rows { display: grid; gap: 3px; font-size: 13px; }
+.mastery-panel .m-rows div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed var(--line); padding-bottom: 2px; }
+.mastery-panel .m-rows b { font-weight: 600; white-space: nowrap; }
+.mastery-panel .m-step ul { margin: 0; padding-left: 1.1em; font-size: 12px; color: var(--muted); }
+@media (max-width: 860px) { .mastery-panel .m-steps { grid-template-columns: minmax(0, 1fr); } }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <div class="wrap">
@@ -408,6 +429,9 @@ th, td { padding: 7px 9px; }
       <input id="floorNum" type="number" min="1" max="35" value="15">
       <label class="small"><input type="checkbox" id="elite"> 精英</label>
     </div>
+    <div class="grp">
+      <label class="small" title="戰意、瞄準、元素共鳴、備戰以目前投資點數的層數上限計算；不勾選時以 0 層計算"><input type="checkbox" id="fullStacks"> 精通滿層</label>
+    </div>
     <div class="grp small" id="enemySummary"></div>
   </div>
 
@@ -427,7 +451,7 @@ th, td { padding: 7px 9px; }
         <tbody id="lvBody"></tbody>
       </table>
     </div>
-    <p class="small muted">技能點起始 2 點，另外免費贈送重砍、火球各 Lv1。學會第一個 T4 技能（Mastery）後，之後每升一級 +1 次「T4 開通次數」，用來開放其他類別的 T4。</p>
+    <p class="small muted">技能點起始 2 點，另外免費贈送重砍、火球各 Lv1。學會第一個 T4 技能後，之後每升一級 +1 次「T4 開通次數」，用來開通其他類別的 T4。</p>
   </section>
 
   <section id="skills">
@@ -435,6 +459,7 @@ th, td { padding: 7px 9px; }
       <div class="eyebrow">模擬器 1 · 使用遊戲的 MasteryRule 判定能否學習</div>
       <h2>技能點：技能樹、屬性與攻擊力</h2>
       <p>點技能格學習或升級（最多 Lv5）；再次點選已選取的技能也會升級。每招每升一級給 3 點屬性（技能說明裡寫著給哪些），下面那一排會跟著變。灰色虛線是目前不能學，格子下方寫原因。右側顯示選取技能打在對手身上的傷害。</p>
+      <p>每一類技能投資到 10、15、20 點會解鎖那一類的精通：近戰「戰意」、遠程「瞄準」、魔法「元素共鳴」、戰術「備戰」、輔助「調和」。技能樹下方列出目前這一類的三階與已達到的階段；上方勾選「精通滿層」時，傷害以層數上限計算。</p>
     </div>
     <div class="t4bar">
       <span>技能點剩餘 <b class="mono" id="spLeft"></b> / <span class="mono" id="spTotal"></span></span>
@@ -458,6 +483,7 @@ th, td { padding: 7px 9px; }
         <div class="detail" id="detail"></div>
       </div>
     </div>
+    <div class="panel mastery-panel" id="masteryPanel" aria-live="polite"></div>
   </section>
 
   <section id="attrs">
@@ -531,7 +557,7 @@ th, td { padding: 7px 9px; }
     </details>
   </section>
 
-  <footer>資料與規則取自專案 src/data/ 與 src/game/（MasteryRule、ComboResolver、SkillDescriber 直接打包進本頁）。傷害是期望值估算：不含隨機體型、精英詞綴、樓層抗性、裝備詞綴與傳奇效果。</footer>
+  <footer>資料與規則取自專案 src/data/ 與 src/game/（MasteryRule、ComboResolver、SkillDescriber、精通說明 MechanicTracks 直接打包進本頁）。傷害是期望值估算：不含隨機體型、精英詞綴、樓層抗性、裝備詞綴與傳奇效果。</footer>
 </div>
 
 <script src="sim.js"></script>
@@ -578,6 +604,8 @@ th, td { padding: 7px 9px; }
     // 三段 Combo 測試：所有技能同一個等級（Lv1～5，預設 Lv1）；每一招選的系
     comboLv: 1,
     comboCat: ['melee', 'melee', 'magic'],
+    // 精通滿層：戰意 / 瞄準 / 元素共鳴 / 備戰以投資點數的層數上限計算（調和常駐，不看這個）
+    fullStacks: false,
   };
   function resetRanks() {
     st.ranks = new Map([...START].filter((id) => skillById.get(id)?.tree).map((id) => [id, 1]));
@@ -608,6 +636,28 @@ th, td { padding: 7px 9px; }
   }
   const rank = (id) => st.ranks.get(id) ?? 0;
 
+  // ───────── 五類精通（2026-12-15～16） ─────────
+  // 投資點數 = 這一類技能等級的總和，開局免費的技能各扣 1 級（與遊戲的 skillPointsIn 相同）
+  function catPoints(c) {
+    let n = 0;
+    for (const [id, r] of st.ranks) if (skillById.get(id)?.tree?.category === c) n += r - (START.has(id) ? 1 : 0);
+    return n;
+  }
+  const tierOf = (tiers, pts) => tiers.filter((t) => pts >= t.points).pop() || null;
+  const MASTERY_CFG = { melee: B.momentum, ranged: B.aim, magic: B.resonance, utility: B.preparation };
+  // 戰意只在拿劍、斧時有效，瞄準只在拿弓時有效；其他三類不限武器
+  const MASTERY_WEAPON = { melee: ['sword', 'axe'], ranged: ['bow'] };
+  const masteryWeaponOk = (c) => !MASTERY_WEAPON[c] || MASTERY_WEAPON[c].includes($('gType').value);
+  /** 「精通滿層」時這一類的層數（沒勾、武器不對或還沒到 10 點是 0） */
+  function stacksOf(c) {
+    const cfg = MASTERY_CFG[c];
+    if (!st.fullStacks || !cfg || !masteryWeaponOk(c)) return 0;
+    const t = tierOf(cfg.tiers, catPoints(c));
+    return t ? t.max : 0;
+  }
+  /** 調和：輔助投資的階段（常駐，不必累積層數） */
+  const harmonyTier = () => tierOf(B.harmony.tiers, catPoints('support'));
+
   function playerStats() {
     const P = B.player, L = st.level;
     const base = {
@@ -625,6 +675,20 @@ th, td { padding: 7px 9px; }
       { stat: 'meleeDamageBonus', kind: 'flat', value: g('gMelee') / 100 }, { stat: 'rangedDamageBonus', kind: 'flat', value: g('gRanged') / 100 },
       { stat: 'spellDamageBonus', kind: 'flat', value: g('gSpell') / 100 }, { stat: 'critChance', kind: 'flat', value: g('gCrit') / 100 });
     for (const [stat, value] of Object.entries(WEAPON_IMPLICIT[$('gType').value] || {})) mods.push({ stat, kind: 'flat', value });
+    // 精通：調和常駐（自然回復速度，和其他回復速度相加）；其餘照「精通滿層」的層數
+    const hm = harmonyTier();
+    if (hm) mods.push({ stat: 'hpRegenSpeed', kind: 'flat', value: hm.regen }, { stat: 'manaRegenSpeed', kind: 'flat', value: hm.regen });
+    const nMelee = stacksOf('melee'), per = B.momentum.perStack;
+    if (nMelee) mods.push({ stat: 'meleeDamageBonus', kind: 'flat', value: per.meleeDamage * nMelee },
+      { stat: 'damageReduction', kind: 'flat', value: per.damageTaken * nMelee }, { stat: 'hpRegenPct', kind: 'increased', value: per.regen * nMelee });
+    const nMagic = stacksOf('magic');
+    if (nMagic) {
+      mods.push({ stat: 'spellDamageBonus', kind: 'flat', value: B.resonance.spellDamagePerStack * nMagic });
+      const rt = tierOf(B.resonance.tiers, catPoints('magic'));
+      if (rt && rt.reductionPerStack) mods.push({ stat: 'elementalDamageReduction', kind: 'flat', value: rt.reductionPerStack * nMagic });
+    }
+    const nUtil = stacksOf('utility');
+    if (nUtil) mods.push({ stat: 'utilityDamageBonus', kind: 'flat', value: B.preparation.damagePerStack * nUtil });
     for (const id of st.equipped) {
       const s = skillById.get(id), r = rank(id);
       if (!s || r <= 0) continue;
@@ -679,12 +743,15 @@ th, td { padding: 7px 9px; }
     const s = skillById.get(id), cat = S.category(id);
     mods = mods || { damage: 0, crit: 0, armorPenetration: 0, hitCount: 0, mp: 0, attackSpeed: 0, castSpeed: 0, animationSpeed: 0 };
     const parts = collectDamage(s.effects, r, 1, []);
-    // 與 DamageEffect 相同：近戰 / 遠程 / 法術各自的類別加成
+    // 與 DamageEffect 相同：近戰 / 遠程 / 法術 / 戰術各自的類別加成，和「所有傷害」相加成一個倍率（2026-12-05）
     const dmgBonus = ps.get('damageBonus');
-    const melee = cat === 'melee' ? ps.get('meleeDamageBonus') : cat === 'ranged' ? ps.get('rangedDamageBonus') : cat === 'magic' ? ps.get('spellDamageBonus') : 0;
-    const crit = Math.min(1, ps.get('critChance') + (mods.crit || 0));
+    const melee = cat === 'melee' ? ps.get('meleeDamageBonus') : cat === 'ranged' ? ps.get('rangedDamageBonus') : cat === 'magic' ? ps.get('spellDamageBonus') : cat === 'utility' ? ps.get('utilityDamageBonus') : 0;
+    // 瞄準（精通滿層）：技能樹的遠程技能暴擊率 + 每層 critPerStack，15 點起暴擊傷害 + 每層 critDamagePerStack
+    const nAim = cat === 'ranged' ? stacksOf('ranged') : 0;
+    const aimTier = nAim ? tierOf(B.aim.tiers, catPoints('ranged')) : null;
+    const crit = Math.min(1, ps.get('critChance') + (mods.crit || 0) + nAim * B.aim.critPerStack);
     // 致命一擊（2026-11-26）：暴擊倍率 + 暴擊傷害；沒暴擊的那一擊 × (1 − nonCritPenalty)
-    const critMul = B.combat.critMultiplier + ps.get('critDamageBonus');
+    const critMul = B.combat.critMultiplier + ps.get('critDamageBonus') + (aimTier ? nAim * aimTier.critDamagePerStack : 0);
     const nonCrit = 1 - Math.min(1, ps.get('nonCritPenalty'));
     let perCast = 0; const lines = [];
     for (const { e, times } of parts) {
@@ -694,7 +761,7 @@ th, td { padding: 7px 9px; }
       const [bmin, bmax] = cat === 'utility' && (e.scaling === 'weapon' || e.scaling === 'spell') ? power
         : e.scaling === 'weapon' ? weaponRange
         : e.scaling === 'spell' ? spellRange : e.scaling === 'shield' ? [0, 0] : (e.base ? S.rankRange(e.base, r) : [0, 0]);
-      const mult = S.rankValue(e.multiplier, r) * (1 + (mods.damage || 0)) * (1 + melee) * (1 + dmgBonus);
+      const mult = S.rankValue(e.multiplier, r) * (1 + (mods.damage || 0)) * (1 + dmgBonus + melee);
       const red = e.element === 'physical' ? 1 - mitig(en.defense * (1 - Math.min(1, mods.armorPenetration || 0))) : 1;
       const lo = bmin * mult * red, hi = bmax * mult * red;
       const hits = (e.hits + (mods.hitCount || 0)) * times;
@@ -702,7 +769,9 @@ th, td { padding: 7px 9px; }
       perCast += exp;
       lines.push({ element: e.element, lo, hi, hits, exp });
     }
-    const mana = S.manaCost(id, r) * (1 - Math.min(0.9, ps.get('manaCostReduction'))) * (1 + ps.get('manaCostIncrease')) * (1 + (mods.mp || 0));
+    // 調和（15 點起）的魔力消耗降低是另一個乘數，和「魔力消耗降低」、魔力武裝的消耗增加都相乘
+    const hm = harmonyTier();
+    const mana = S.manaCost(id, r) * (1 - Math.min(0.9, ps.get('manaCostReduction'))) * (1 + ps.get('manaCostIncrease')) * (1 - (hm ? hm.manaCost : 0)) * (1 + (mods.mp || 0));
     const speed = 1 + Math.max(0, mods.animationSpeed || 0);
     const cast = s.useAttackSpeed ? 1 / (ps.get('attackSpeed') * (1 + (mods.attackSpeed || 0)) * speed)
       : s.castTime / ((1 + Math.max(0, ps.get('castSpeed') + (mods.castSpeed || 0))) * speed);
@@ -762,15 +831,16 @@ th, td { padding: 7px 9px; }
     const hp = ps.get('maxHp'), mp = ps.get('maxMana'), def = ps.get('defense');
     const cards = [
       ['最大 HP', r0(hp), true], ['最大 MP', r0(mp), true], ['防禦', r0(def)], [`物理減傷（第 ${st.floor} 層）`, pct(mitigPlayer(def))],
-      ['暴擊率', pct(Math.min(1, ps.get('critChance')))], ['HP 回復 / 秒', f1(hp * ps.get('hpRegenPct'))],
-      ['脫戰 HP 回復 / 秒', f1(hp * ps.get('hpRegenPct') * B.player.outOfCombatRegen.multiplier)],
-      ['MP 回復 / 秒', f1(ps.get('manaRegen') + mp * ps.get('manaRegenPct'))], ['移動速度', f1(ps.get('moveSpeed'))],
+      ['暴擊率', pct(Math.min(1, ps.get('critChance')))], ['HP 回復 / 秒', f1(hp * ps.get('hpRegenPct') * (1 + ps.get('hpRegenSpeed')))],
+      ['脫戰 HP 回復 / 秒', f1(hp * ps.get('hpRegenPct') * (1 + ps.get('hpRegenSpeed')) * B.player.outOfCombatRegen.multiplier)],
+      ['MP 回復 / 秒', f1((ps.get('manaRegen') + mp * ps.get('manaRegenPct')) * (1 + ps.get('manaRegenSpeed')))], ['移動速度', f1(ps.get('moveSpeed'))],
       ['吸血', pct(ps.get('lifeSteal'))],
     ];
     $('statCards').innerHTML = cards.map(([k, v, hi]) => `<div><span>${k}</span><b class="${hi ? 'hi' : ''}">${v}</b></div>`).join('');
 
     // 堅韌（2026-11-26）：最終受到傷害另外相乘
-    const red = (1 - mitigPlayer(def)) * (1 - Math.min(0.9, ps.get('finalDamageReduction')));
+    // 受到的傷害降低（戰意滿層等）與堅韌另外相乘
+    const red = (1 - mitigPlayer(def)) * (1 - Math.min(0.9, Math.max(0, ps.get('damageReduction')))) * (1 - Math.min(0.9, ps.get('finalDamageReduction')));
     const lo = en.dmg[0] * red, hi = en.dmg[1] * red, avg = (lo + hi) / 2;
     const dps = avg * en.attackSpeed;
     const hitsWorst = Math.ceil(hp / Math.max(1, Math.round(hi)));
@@ -801,7 +871,7 @@ th, td { padding: 7px 9px; }
     const tState = treeState();
     const m = S.masteryAchieved(tState);
     const withT4 = S.categoriesWithT4(tState);
-    $('masteryInfo').textContent = m ? `Mastery 已達成（${withT4.map((c) => CAT[c]).join('、')}）` : '尚未 Mastery：學會任一 T4 後開放其他類別';
+    $('masteryInfo').textContent = m ? `已學會 T4（${withT4.map((c) => CAT[c]).join('、')}）` : '尚未學會 T4：學會任一類的 T4 後，才能開通其他類別的 T4';
     $('t4Info').innerHTML = m ? `T4 開通次數 <b class="mono">${t4Charges()}</b>` : '';
     $('t4Buttons').innerHTML = m ? CATS.map((c) => {
       const open = S.isT4Open(tState, c);
@@ -810,7 +880,7 @@ th, td { padding: 7px 9px; }
     }).join('') : '';
 
     $('catTabs').innerHTML = CATS.map((c) => {
-      const pts = TREE.filter((s) => s.tree.category === c).reduce((n, s) => n + rank(s.id), 0);
+      const pts = catPoints(c);
       return `<button role="tab" aria-selected="${st.cat === c}" data-cat="${c}">${CAT[c]} <span class="mono small">${pts}</span></button>`;
     }).join('');
 
@@ -858,6 +928,27 @@ th, td { padding: 7px 9px; }
     render();
   }
 
+  function renderMastery() {
+    const c = st.cat, pts = catPoints(c);
+    const t = S.mechanicTrack(c, pts);
+    if (!t) { $('masteryPanel').hidden = true; return; }
+    $('masteryPanel').hidden = false;
+    const reached = t.steps.filter((x) => x.reached).pop();
+    const weaponWarn = MASTERY_WEAPON[c] && !masteryWeaponOk(c)
+      ? `<p class="warn">目前武器（${WEAPON_LABEL[$('gType').value] || '空手'}）沒有${t.name}：要拿${t.weapon}才會累積（角色數值分頁的「武器種類」）。</p>` : '';
+    const bar = `<div class="m-bar" role="img" aria-label="${CAT[c]}投資 ${pts} / ${t.max} 點"><i style="width:${Math.min(100, (pts / t.max) * 100)}%"></i>${t.steps.map((x) => `<span class="${x.reached ? 'on' : ''}" style="left:${(x.points / t.max) * 100}%">${x.points} 點</span>`).join('')}</div>`;
+    const cards = t.steps.map((x) => `<div class="m-step ${x.reached ? 'on' : ''}">
+        <h4>${esc(x.title)}<small>${x.reached ? '已達成' : `${x.points} 點（還差 ${x.points - pts}）`}</small></h4>
+        <p>${esc(x.summary)}</p>
+        <div class="m-rows">${x.rows.map((r) => `<div><span>${esc(r.label)}</span><b>${esc(r.value)}</b></div>`).join('')}</div>
+        ${x.notes.length ? `<ul>${x.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div>`).join('');
+    const now = reached ? `目前：<b>${esc(reached.title)}</b>` : `再投資 ${t.steps[0].points - pts} 點解鎖`;
+    $('masteryPanel').innerHTML = `<div class="panel-head"><h3>精通：${esc(t.name)}（${esc(t.category)}）</h3>
+        <span class="small">投資 <b class="mono">${pts}</b> 點・${now}・${t.weapon === '不限武器' ? '不限武器' : '限' + esc(t.weapon)}</span></div>
+      ${bar}${weaponWarn}<div class="m-steps">${cards}</div>
+      <p class="small muted">投資點數是這一類技能等級的總和，開局免費的重砍、火球各少算 1 級。五類可以同時投資；戰意與瞄準只在拿對武器時有效，其他三類不限武器。</p>`;
+  }
+
   function renderAttack() {
     const ps = playerStats();
     $('atkCards').innerHTML = [
@@ -866,6 +957,8 @@ th, td { padding: 7px 9px; }
       ['近戰傷害加成', spct(ps.get('meleeDamageBonus'))], ['遠程傷害加成', spct(ps.get('rangedDamageBonus'))],
       ['法術傷害加成', spct(ps.get('spellDamageBonus'))], ['全傷害加成', spct(ps.get('damageBonus'))],
       ['攻擊速度', f1(ps.get('attackSpeed')) + ' / 秒'], ['魔力消耗降低', pct(Math.min(0.9, ps.get('manaCostReduction')))],
+      ...(harmonyTier()?.manaCost ? [['調和：魔力消耗', '−' + pct(harmonyTier().manaCost)]] : []),
+      ...(ps.get('utilityDamageBonus') ? [['戰術傷害加成', spct(ps.get('utilityDamageBonus'))]] : []),
     ].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
 
     const s = skillById.get(st.selected);
@@ -1056,7 +1149,7 @@ th, td { padding: 7px 9px; }
 
   function render() {
     $('level').value = st.level; $('levelNum').value = st.level;
-    renderLevels(); renderAttrs(); renderStats(); renderTree(); renderAttack(); renderComboPick(); renderCombo(); renderEnemySummary();
+    renderLevels(); renderAttrs(); renderStats(); renderTree(); renderMastery(); renderAttack(); renderComboPick(); renderCombo(); renderEnemySummary();
   }
 
   // ───────── Samples ─────────
@@ -1085,6 +1178,7 @@ th, td { padding: 7px 9px; }
   $('enemy').addEventListener('change', (e) => { st.enemy = e.target.value; render(); });
   $('floorNum').addEventListener('change', (e) => { st.floor = Math.min(35, Math.max(1, Math.round(Number(e.target.value) || 1))); e.target.value = st.floor; render(); });
   $('elite').addEventListener('change', (e) => { st.elite = e.target.checked; render(); });
+  $('fullStacks').addEventListener('change', (e) => { st.fullStacks = e.target.checked; render(); });
   ['gDmgMin', 'gDmgMax', 'gSp', 'gHp', 'gDef', 'gMelee', 'gRanged', 'gSpell', 'gCrit'].forEach((id) => $(id).addEventListener('input', render));
   $('gType').innerHTML = `<option value="">空手</option>` +
     Object.keys(WEAPON_IMPLICIT).map((t) => `<option value="${t}">${WEAPON_LABEL[t] || t}</option>`).join('');

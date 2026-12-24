@@ -1,7 +1,27 @@
 {
- "version": "0.9.0",
+ "version": "0.9.1",
  "link": "https://aisling.billchen-kc-viz.com/",
  "changelog": [
+  {
+   "version": "0.9.1",
+   "date": "2026-12-24",
+   "changes": [
+    {
+     "kind": "feature",
+     "text": "餵養召喚獸一次最多 10 個，熔核與紅裝可以混放",
+     "detail": "在背包裡點兩下，熔核與紅裝會直接放進餵養格；先預覽合計加幾點，再一次餵下去",
+     "key": "summon.feedBatch"
+    },
+    {
+     "kind": "ui",
+     "text": "換上魂獸石後才會展開餵養區"
+    },
+    {
+     "kind": "fix",
+     "text": "左下角的魂獸石狀態不再蓋到商人與角色面板上"
+    }
+   ]
+  },
   {
    "version": "0.9.0",
    "date": "2026-12-24",

@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>召喚獸圖鑑 — Aisling - Wellkeeper</title>
+<meta name="description" content="Aisling - Wellkeeper 的六隻召喚獸：怎麼做、怎麼餵養成長、靈氣、不同紅裝做出來的差異與全部技能，附遊戲截圖。">
+<style id="mobile-rwd">
+img, svg, video, canvas { max-width: 100%; }
+@media (max-width: 640px) {
+  table tr > :first-child { white-space: normal !important; max-width: 40vw; min-width: 5.5em; }
+  table :is(th, td) { padding-left: 8px; padding-right: 8px; }
+  pre, code { white-space: pre-wrap; word-break: break-word; }
+}
+</style>
+</head>
+<body>
+<style id="doc-theme-summons">
+/* 設計文件頁的共用外觀（設計者 2026-11-28）：和公開網站、怪物圖鑑同一套黑金色系，主色古金色
+   （全站主色維持古金色，和稀有度的黃、橘色階差很多，不用怕撞色）。稀有度顏色本身不改。
+   用在裝備圖鑑、角色成長模擬（scripts/site-docs/apply.py），各頁專用的樣式在 pages/<頁>.css */
+:root, :root:not([data-theme="light"]), :root[data-theme="light"], :root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #15110C; --panel: #1D1812; --soft: #1A1611; --warm: #221D17;
+  --ink: #DED1BA; --ink-2: #D9B474; --muted: #A38B66; --line: #493A28; --accent: #D9B474;
+  --verd: #D9B474; --verd-dim: #3A2C1B;
+  --r-normal: #e8e2d4; --r-magic: #8aa2ff; --r-rare: #f2d24b; --r-epic: #c298ff; --r-legendary: #ff9a3c; --r-mythic: #ff5c5c;
+}
+html { background: var(--bg); }
+body {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .32 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--bg) !important;
+  color: var(--ink) !important;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+/* 版面寬度（設計者 2026-11-29）：和公開頁、井誌一樣左右開到最大，頂端那條橫跨整個畫面；
+   卡片與表格依寬度自動增欄，大段文字維持好讀的行寬（.sec-head p 等各自有 max-width） */
+.wrap { max-width: none; padding: 14px clamp(16px, 3vw, 56px) 64px; }
+h1, h2 { color: var(--verd); font-weight: 700; }
+h2 { font-size: clamp(22px, 3vw, 28px); }
+h3 { color: var(--verd); font-family: "Noto Serif TC", serif; font-weight: 700; }
+a { color: var(--verd); }
+/* 資料來源（程式檔名）是開發用的，公開頁面不顯示 */
+.sec-head .eyebrow, header > .eyebrow { display: none; }
+.sec-head p { color: var(--muted); }
+.muted, .small.muted { color: var(--muted); }
+
+/* 頂端與標題（同怪物圖鑑的版面） */
+.a-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); }
+.a-top a { color: var(--muted); text-decoration: none; }
+.a-top a:hover { color: var(--verd); }
+.a-hero { text-align: center; padding: 34px 0 26px; border-bottom: 1px solid var(--line); }
+.a-hero svg { width: 46px; height: 46px; fill: none; stroke: var(--verd); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.a-hero h1 { margin: 8px 0 0; font: 700 clamp(34px, 6vw, 52px)/1.15 "Noto Serif TC", serif; letter-spacing: .06em; }
+.a-hero .en { margin: 10px 0 0; font: 500 15px/1 "Cinzel", Georgia, serif; letter-spacing: .42em; color: var(--muted); }
+.a-hero p { max-width: none; }
+.a-hero p.lead { max-width: 44em; margin: 16px auto 0; color: var(--ink); font-size: 15px; }
+header { padding-bottom: 0; gap: 0; }
+header nav.toc { display: none; }
+
+/* 分頁：一次看一段 */
+.a-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin: 24px 0 8px; }
+.a-tab { display: grid; justify-items: center; gap: 6px; padding: 12px 6px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; color: var(--muted); cursor: pointer; text-align: center; font: 500 14px/1.3 "Noto Serif TC", serif; }
+.a-tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.a-tab span { color: var(--ink); }
+.a-tab:hover { border-color: var(--muted); }
+.a-tab[aria-selected="true"] { background: var(--verd-dim); border-color: var(--verd); color: var(--verd); }
+.a-tab[aria-selected="true"] span { color: #F1DEB0; }
+/* 分組的分頁列（分頁多時依閱讀順序分成幾群，每群上方一行小標） */
+.a-tabs.grouped { display: flex; gap: 16px; }
+.a-group { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.a-glabel { display: flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: .12em; color: var(--muted); }
+.a-glabel::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.a-gtabs { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; }
+.a-gtabs .a-tab { height: 100%; box-sizing: border-box; }
+/* 「怎麼用」的步驟列：一步一格，格子之間有箭頭 */
+.a-flow { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.a-flow li { position: relative; display: grid; gap: 4px; align-content: start; padding: 14px 20px; }
+.a-flow li + li { border-left: 1px solid var(--line); }
+.a-flow li + li::before { content: "›"; position: absolute; left: -10px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; display: grid; place-items: center; font-size: 13px; line-height: 1; color: var(--verd); background: var(--bg); border: 1px solid var(--line); border-radius: 50%; }
+.a-flow b { color: var(--verd); font: 700 16px/1.3 "Noto Serif TC", serif; }
+.a-flow span { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.a-flow a { color: var(--verd); }
+@media (max-width: 860px) {
+  .a-flow { grid-template-columns: minmax(0, 1fr); }
+  .a-flow li + li { border-left: 0; border-top: 1px solid var(--line); }
+  .a-flow li + li::before { left: 50%; top: -10px; transform: translateX(-50%) rotate(90deg); }
+  /* 四步的在窄螢幕排成 2 × 2，不把主要內容推得太遠 */
+  .a-flow-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .a-flow-4 li { padding: 10px 12px; }
+  .a-flow-4 li + li { border-top: 0; }
+  .a-flow-4 li:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .a-flow-4 li:nth-child(even) { border-left: 1px solid var(--line); }
+  .a-flow-4 li + li::before { display: none; }
+  .a-flow-4 b { font-size: 14px; }
+  .a-flow-4 span { font-size: 12px; }
+}
+/* 捲過分頁列之後，頂端滑進一條精簡分頁列（只有名稱）；只用位移與透明度動畫，不改版面、不用毛玻璃（設計者 2026-11-28：捲動要順） */
+.a-sentinel { height: 1px; margin-top: -1px; }
+.a-fixed { position: fixed; z-index: 30; left: 0; right: 0; top: 0; background: #15110C; border-bottom: 1px solid var(--line); box-shadow: 0 8px 18px rgb(0 0 0 / 45%);
+  transform: translateY(-110%); visibility: hidden; transition: transform 220ms ease, visibility 0s linear 220ms; will-change: transform; }
+.a-fixed.on { transform: none; visibility: visible; transition: transform 220ms ease; }
+.a-fixed-in { max-width: none; margin: 0 auto; padding: 6px clamp(16px, 3vw, 56px); display: grid; grid-template-columns: repeat(var(--n, 9), minmax(0, 1fr)); gap: 6px; }
+.a-fixed .a-tab { padding: 7px 4px; gap: 0; }
+.a-fixed .a-more { display: none; }
+/* 手機：精簡列只留目前這一頁＋「切換 ▾」，展開時蓋在內容上（不推動內容） */
+@media (max-width: 640px) {
+  .a-fixed-in { grid-template-columns: minmax(0, 1fr) auto; }
+  .a-fixed:not(.open) .a-tab:not([aria-selected="true"]) { display: none; }
+  .a-fixed .a-more { display: block; padding: 0 14px; font-size: 14px; color: var(--verd); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+  .a-fixed.open .a-fixed-in { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .a-fixed.open .a-more { grid-column: 1 / -1; padding: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .a-fixed, .a-fixed.on { transition: none; } }
+section { padding-top: 26px; }
+section.a-off, .a-off { display: none !important; }
+.a-pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
+.a-pager button { padding: 8px 14px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; font-size: 14px; }
+.a-pager button:hover { border-color: var(--verd); color: var(--verd); }
+.a-pager button[hidden] { visibility: hidden; display: inline-block !important; }
+
+/* 表格、卡片、按鈕：深色、灰色線條 */
+.tbl { border-color: var(--line); border-radius: 6px; background: var(--panel); }
+/* 不要表格裡面另外捲動（設計者 2026-11-28）：一頁只放一段，大表整張展開，跟著整頁捲；太寬時才左右捲 */
+.tbl, .tbl.tall { max-height: none !important; overflow-y: visible; }
+th { background: #18140F; color: var(--muted); border-bottom-color: var(--line); }
+td { border-bottom-color: var(--line); }
+tbody tr:hover td { background: #221D17; }
+td.rowh { background: #18140F; color: var(--verd); }
+.formula { background: #18140F; border: 1px solid var(--line); color: var(--ink); }
+.u { background: var(--panel); border-color: var(--line); border-radius: 6px; }
+.u-role { color: var(--verd); }
+.u li.main::before { color: var(--verd); }
+.u li.strong::before { color: var(--verd); }
+.u .lore { border-top-color: var(--line); }
+button, select { color: var(--ink); background: var(--panel); border-color: var(--line); border-radius: 4px; padding: 5px 12px; }
+button:hover { border-color: var(--muted); }
+button[aria-pressed="true"] { background: var(--verd-dim); color: #F1DEB0; border-color: var(--verd); }
+.legend { color: var(--muted); }
+.relic-page { background: var(--panel); border-color: var(--line); }
+.sw { border-color: var(--line); }
+footer { border-top-color: var(--line); color: var(--muted); text-align: center; }
+/* 分段的呈現（設計者 2026-11-28：改善呈現方式） */
+/* 小標題：左邊一條古金色線，和下面的內容分開 */
+section h3 { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 17px; }
+section h3::before { content: ""; width: 3px; height: 1em; background: var(--verd); border-radius: 2px; }
+/* 說明清單（物品等級與詞綴階級）改成卡片 */
+ul.notes, ul.rules { list-style: none; padding: 0; gap: 8px; }
+ul.notes li, ul.rules li { padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--verd); border-radius: 4px; }
+.sec-head p { max-width: 60em; line-height: 1.8; }
+.filters { padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+/* 不對讀者說明的計算邏輯（apply-theme.py 標上 a-calc） */
+.a-calc { display: none !important; }
+/* 減少左右捲動（設計者 2026-11-28）：公式與文字欄可以換行，只有數字不換行；兩欄的段落在不夠寬時改成上下排 */
+.formula { white-space: normal !important; overflow-wrap: anywhere; }
+th, td { white-space: normal; }
+td.n, th.n, td.num { white-space: nowrap; }
+th, td { padding: 7px 9px; }
+@media (max-width: 1100px) { .two { grid-template-columns: minmax(0, 1fr) !important; } }
+/* 手機：表格的每一列變成一張卡片，欄名寫在每個值的左邊（data-label 由分頁腳本加上），只上下捲 */
+@media (max-width: 640px) {
+  .tbl { overflow: visible; border: 0; background: none; }
+  .tbl table, .tbl tbody, .tbl tr, .tbl td { display: block; width: auto !important; }
+  .tbl thead { display: none; }
+  .tbl tr { margin-bottom: 10px; padding: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+  .tbl td { display: grid; grid-template-columns: minmax(5.5em, 38%) minmax(0, 1fr); gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--line); text-align: left !important; white-space: normal !important; position: static !important; background: none !important; }
+  .tbl td:last-child { border-bottom: 0; }
+  .tbl td::before { content: attr(data-label); color: var(--muted); font-size: 12px; font-weight: 500; }
+  .tbl td.cardhead { display: block; padding: 2px 0 8px; font-weight: 700; color: var(--verd); border-bottom: 1px solid var(--line); }
+  .tbl td.cardhead::before { content: none; }
+  .tbl td:empty { display: none; }
+}
+@media (max-width: 640px) {
+  .a-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .a-tabs.grouped { flex-direction: column; gap: 12px; }
+  .a-group { flex: none !important; }
+  .a-gtabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  /* 手機：分組後分頁變多行，拿掉圖示、縮小格子，分頁列不佔掉整個畫面 */
+  .a-tabs.grouped .a-tab { padding: 9px 4px; gap: 0; display: grid; place-items: center; min-height: 44px; }
+  .a-tabs.grouped .a-tab svg { display: none; }
+  .a-tab { font-size: 13px; padding: 10px 4px 8px; }
+}
+/* 鍛造圖解專用（設計者 2026-12-16：版面同裝備圖鑑；給新手看的順序：摘要 → 圖與步驟 → 提示 → 折起來的費用與規則） */
+:root { --gold-hi: #F2C66D; }
+kbd { padding: 0 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: var(--soft); font: 500 13px/1.6 "Noto Sans TC", sans-serif; color: var(--ink); }
+
+/* 每一頁最上面的摘要：先掃一眼就知道這個功能要不要讀 */
+.g-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 16px 0 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.g-sum > div { padding: 12px 16px; }
+.g-sum > div + div { border-left: 1px solid var(--line); }
+.g-sum dt { font-size: 12px; letter-spacing: .1em; color: var(--muted); }
+.g-sum dd { margin: 4px 0 0; font-size: 14px; line-height: 1.65; color: var(--ink); }
+.g-sum b { color: var(--verd); font-weight: 700; }
+
+/* 圖＋步驟：寬畫面左圖右文，圖停在畫面上（步驟比圖長時對照編號不用來回捲）；窄畫面上下排 */
+section h3 { margin-top: 30px; }
+.step { display: grid; grid-template-columns: minmax(0, 760px) minmax(280px, 1fr); gap: 20px 32px; align-items: start; margin: 14px 0 22px; }
+.step > figure { margin: 0; position: sticky; top: 64px; }
+.step > .tbl { margin: 0; }
+.shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; background: #000; cursor: zoom-in; }
+figcaption { margin-top: 6px; font-size: 13px; color: var(--muted); }
+.g-text { display: grid; gap: 14px; }
+ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 12px; max-width: 46em; }
+ol.steps li { position: relative; padding-left: 38px; line-height: 1.75; }
+ol.steps li::before { counter-increment: s; content: counter(s); position: absolute; left: 0; top: 2px; width: 26px; height: 26px; border-radius: 50%; background: var(--gold-hi); color: #1a1209; font: 700 14px/26px "Noto Sans TC", sans-serif; text-align: center; }
+ol.steps b, .g-notes b, .g-order b { color: var(--gold-hi); }
+.g-notes { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; max-width: 46em; }
+.g-notes li { position: relative; padding-left: 38px; color: var(--ink); line-height: 1.75; }
+.g-notes li::before { content: ""; position: absolute; left: 10px; top: .7em; width: 6px; height: 6px; border-radius: 50%; background: var(--verd); }
+
+/* 圖上的標示（scripts/forge-guide/build.py 產生） */
+.shot .bx { fill: rgb(242 198 109 / 8%); stroke: var(--gold-hi); stroke-width: 2.5; filter: drop-shadow(0 0 3px rgb(0 0 0 / 90%)); }
+.shot .bx.dash { stroke-dasharray: 6 4; fill: none; stroke-width: 2; }
+.shot .bd circle { fill: var(--gold-hi); stroke: #1a1209; stroke-width: 2; }
+.shot .bd text { fill: #1a1209; font: 700 14px "Noto Sans TC", sans-serif; text-anchor: middle; }
+.shot .lb rect { fill: rgb(14 10 6 / 92%); stroke: var(--gold-hi); stroke-width: 1.2; }
+.shot .lb text { fill: #fff3d6; font: 500 13px "Noto Sans TC", sans-serif; text-anchor: middle; }
+.shot .ar-u { fill: none; stroke: rgb(0 0 0 / 75%); stroke-width: 7; stroke-linecap: round; }
+.shot .ar { fill: none; stroke: var(--gold-hi); stroke-width: 3; stroke-linecap: round; }
+#ah path { fill: var(--gold-hi); }
+
+/* 點圖放大 */
+.g-zoom { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgb(8 6 4 / 92%); cursor: zoom-out; }
+.g-zoom .shot { width: auto; height: auto; max-width: min(100%, 1400px); max-height: calc(100vh - 64px); cursor: zoom-out; }
+.g-zoom p { position: fixed; bottom: 10px; left: 0; right: 0; margin: 0; text-align: center; font-size: 13px; color: var(--muted); }
+
+/* 入門：兩條路、建議順序 */
+.g-paths { display: grid; gap: 12px; margin: 12px 0; }
+.g-path { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }
+.g-from { display: grid; place-items: center; min-width: 9em; padding: 10px 16px; font: 700 15px/1.4 "Noto Serif TC", serif; color: var(--ink); background: var(--soft); border: 1px dashed var(--line); border-radius: 6px; }
+.g-node { position: relative; display: grid; gap: 2px; min-width: 11em; padding: 10px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; text-decoration: none; color: var(--muted); font-size: 13px; transition: border-color .2s, transform .2s; }
+.g-node b { font: 700 16px/1.4 "Noto Serif TC", serif; color: var(--verd); }
+.g-node::after { content: "›"; position: absolute; right: 12px; top: 50%; translate: 0 -50%; color: var(--muted); }
+.g-node:hover { border-color: var(--verd); transform: translateY(-2px); }
+.g-order { margin: 10px 0; padding: 0; list-style: none; counter-reset: o; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.g-order li { position: relative; padding: 14px 16px 14px 50px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; line-height: 1.7; }
+.g-order li::before { counter-increment: o; content: counter(o); position: absolute; left: 14px; top: 14px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--verd); color: var(--verd); font: 600 14px/24px "Cinzel", Georgia, serif; text-align: center; }
+
+/* 提示框 */
+.box { margin: 18px 0; padding: 14px 18px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--verd); border-radius: 6px; max-width: 70em; }
+.box h4 { margin: 0 0 6px; font: 700 16px/1.4 "Noto Serif TC", serif; color: var(--verd); }
+.box p, .box ul { margin: 4px 0; line-height: 1.75; }
+.box ul { padding-left: 1.2em; }
+.box.tip { border-left-color: #7bbf8a; }
+.box.tip h4 { color: #9fd8ac; }
+.box.warn { border-left-color: #d9735a; }
+.box.warn h4 { color: #f0a08c; }
+
+/* 費用與規則：折起來，想算的人再打開 */
+.g-more { margin: 18px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.g-more > summary { padding: 12px 18px; cursor: pointer; list-style: none; font: 700 15px/1.4 "Noto Serif TC", serif; color: var(--verd); }
+.g-more > summary::-webkit-details-marker { display: none; }
+.g-more > summary::before { content: "＋"; display: inline-block; width: 1.4em; color: var(--muted); }
+.g-more[open] > summary::before { content: "－"; }
+.g-more > .tbl { margin: 0 18px 14px; }
+.g-small { margin: 0 18px 14px; font-size: 13px; color: var(--muted); line-height: 1.7; }
+.t-normal { color: var(--r-normal); } .t-magic { color: var(--r-magic); } .t-rare { color: var(--r-rare); }
+.t-epic { color: var(--r-epic); } .t-legendary { color: var(--r-legendary); } .t-mythic { color: var(--r-mythic); }
+
+@media (max-width: 1100px) {
+  .g-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-sum > div:nth-child(3) { border-left: 0; }
+  .g-sum > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .g-order { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .step { grid-template-columns: minmax(0, 1fr); }
+  .step > figure { position: static; }
+}
+@media (max-width: 640px) {
+  .g-sum { grid-template-columns: minmax(0, 1fr); }
+  .g-sum > div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .g-order { grid-template-columns: minmax(0, 1fr); }
+  .g-path { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .g-more > .tbl, .g-small { margin-left: 12px; margin-right: 12px; }
+}
+/* 召喚獸圖鑑專用（設計者 2026-12-24）；其餘樣式沿用鍛造圖解（apply.py 的 base） */
+.s-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+.s-card { display: grid; justify-items: center; align-content: end; gap: 2px; padding: 16px 12px 14px; text-align: center; background: radial-gradient(ellipse 70% 50% at 50% 38%, rgb(217 180 116 / 12%), transparent), var(--panel); border: 1px solid var(--line); border-radius: 6px; text-decoration: none; color: var(--muted); font-size: 14px; line-height: 1.5; transition: border-color .2s, transform .2s; }
+.s-card:hover, .s-card:focus-visible { border-color: var(--verd); transform: translateY(-2px); }
+.s-card img { width: auto; max-width: 100%; height: 150px; object-fit: contain; margin-bottom: 8px; }
+.s-card b { font: 700 18px/1.4 "Noto Serif TC", serif; color: var(--ink); }
+.s-card small { font-size: 14px; color: var(--verd); }
+.s-notes { max-width: 60em; }
+
+.s-hero { display: grid; grid-template-columns: minmax(260px, 420px) minmax(0, 1fr); gap: 24px 40px; align-items: center; }
+.s-hero h2 { margin: 0 0 6px; }
+.s-hero p { max-width: 46em; line-height: 1.8; }
+.s-model { display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 300px; padding: 18px; background: radial-gradient(ellipse 60% 55% at 50% 50%, rgb(217 180 116 / 16%), transparent), var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.s-model img { width: auto; height: auto; max-width: 100%; max-height: 280px; min-width: 0; }
+.s-model img:not(:only-child) { max-width: 48%; }
+.s-sub { display: flex; align-items: center; gap: 14px; margin: 0 0 8px; color: var(--muted); }
+.s-sub b { color: var(--verd); font: 700 17px/1.5 "Noto Serif TC", serif; }
+.s-stone { width: 56px; height: 56px; flex: none; }
+.s-facts { margin: 12px 0 0; display: grid; gap: 8px; }
+.s-facts > div { display: grid; grid-template-columns: 6.5em 1fr; gap: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.s-facts dt { color: var(--muted); font-size: 14px; line-height: 1.8; }
+.s-facts dd { margin: 0; color: var(--ink); line-height: 1.7; }
+
+.s-skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 14px 0; max-width: 1400px; }
+.s-skill figure { margin: 0 0 12px; }
+.s-skill p { margin: 0; line-height: 1.8; }
+.s-skill .s-kind { color: var(--verd); font-size: 14px; }
+.s-kind small { margin-left: 8px; color: var(--muted); }
+.s-skill h4 { margin: 2px 0 6px; font: 700 20px/1.4 "Noto Serif TC", serif; color: var(--ink); }
+.s-aura { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 12px 0; max-width: 1400px; }
+.s-aura > div { padding: 14px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.s-aura dt { font: 700 17px/1.4 "Noto Serif TC", serif; color: var(--verd); }
+.s-aura dt small { margin-left: 10px; font: 400 13px/1 "Noto Sans TC", sans-serif; color: var(--muted); }
+.s-aura dd { margin: 4px 0 0; line-height: 1.75; color: var(--ink); }
+.s-num td, .s-gear td { font-variant-numeric: tabular-nums; }
+.s-text td { line-height: 1.7; }
+.s-text :is(th, td):nth-child(-n+2) { white-space: nowrap; }
+.tbl + .s-notes { margin-top: 16px; }
+
+@media (max-width: 1100px) { .s-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .s-hero, .s-skills, .s-aura { grid-template-columns: minmax(0, 1fr); }
+  .s-model { min-height: 200px; }
+}
+@media (max-width: 640px) {
+  .s-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .s-card img { height: 120px; }
+  .s-facts > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<div class="wrap">
+  <header>
+    <div class="a-top"><span>Aisling — Wellkeeper</span><a href="./">返回主網站 ›</a></div>
+    <div class="a-hero"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="4.5" ry="3.8"/><circle cx="5.5" cy="11" r="1.8"/><circle cx="9.3" cy="6.8" r="1.9"/><circle cx="14.7" cy="6.8" r="1.9"/><circle cx="18.5" cy="11" r="1.8"/></svg><h1>召喚獸圖鑑</h1><p class="en">SUMMONS</p><p class="lead">六隻召喚獸，各有自己的靈氣與兩套技能。這裡說明怎麼用魔王的紅裝做出魂獸石、不同裝備做出來差在哪裡、怎麼把牠一路養大。</p></div>
+    <nav class="a-tabs" id="aTabs" role="tablist" aria-label="分頁"></nav>
+  </header>
+
+  <section id="start">
+    <div class="sec-head">
+      <h2>把魔王變成夥伴</h2>
+      <p>打倒魔王拿到的紅裝，不一定要穿在身上。拿去給商人，可以把那個魔王的力量封進一顆魂獸石，換上它，召喚獸就跟著你一起下井。</p>
+    </div>
+    <dl class="g-sum">
+      <div><dt>需要什麼</dt><dd><b>1 件魔王紅裝</b>、<b>3 顆橘核</b>、20,000 金幣</dd></div>
+      <div><dt>在哪裡做</dt><dd>商人的<b>召喚</b>分頁</dd></div>
+      <div><dt>裝在哪裡</dt><dd>背包視窗<b>左上角的魂獸石格</b>，一次帶一隻</dd></div>
+      <div><dt>怎麼變強</dt><dd>餵<b>熔核</b>或<b>紅裝</b>，點數永久保留</dd></div>
+    </dl>
+    <h3>六隻召喚獸</h3>
+    <div class="s-cards">
+      <a class="s-card" href="#cairn_imp"><img src="summons/model-cairn_imp.webp" alt="燼塔疫鬼" width="264" height="420"><b>燼塔疫鬼</b><small>感染靈氣</small><span>火系法術、持續傷害</span></a>
+      <a class="s-card" href="#shadow_blade"><img src="summons/model-shadow_blade.webp" alt="懸劍影者" width="420" height="418"><b>懸劍影者</b><small>扭曲靈氣</small><span>物理爆發、身體最脆</span></a>
+      <a class="s-card" href="#time_beast"><img src="summons/model-time_beast.webp" alt="噬時騎士" width="420" height="294"><b>噬時騎士</b><small>時序靈氣</small><span>輔助，不靠自己打</span></a>
+      <a class="s-card" href="#ink_dragon"><img src="summons/model-ink_dragon.webp" alt="蒼脊墨龍" width="304" height="420"><b>蒼脊墨龍</b><small>迴響靈氣</small><span>法術爆發</span></a>
+      <a class="s-card" href="#toxic_aegis"><img src="summons/model-toxic_shield.webp" alt="寄生甲衛" width="420" height="358"><b>寄生甲衛</b><small>寄生靈氣</small><span>前排、六隻裡最硬</span></a>
+      <a class="s-card" href="#chaos_imp"><img src="summons/model-chaos_imp.webp" alt="千面骰眼" width="397" height="420"><b>千面骰眼</b><small>異變靈氣</small><span>均衡、每輪都不一樣</span></a>
+    </div>
+    <h3>牠在戰鬥中會做什麼</h3>
+    <ul class="g-notes s-notes">
+      <li><b>自己找敵人打</b>：附近已經開打的敵人，牠會走過去攻擊。攻擊型最遠離你 9 格，防禦型 4.5 格。</li>
+      <li><b>撐不住會退回來</b>：生命低於 35% 就跑回你身邊，回到 60% 再上。5 秒沒受傷後，每秒回復 3% 生命。</li>
+      <li><b>倒下會重生</b>：60 秒後回來；你站在牠的殘骸旁，時間走快一倍。</li>
+      <li><b>替你分散火力</b>：怪物會去打牠，牠受到的傷害固定減少 40%。</li>
+    </ul>
+  </section>
+
+  <section id="forge">
+    <div class="sec-head">
+      <h2>製作魂獸石</h2>
+      <p>哪個魔王的紅裝，就做出哪一隻召喚獸。武器做出攻擊型，防具做出防禦型，兩型的技能完全不同。</p>
+    </div>
+    <h3>哪個魔王做出哪一隻</h3>
+    <div class="tbl"><table>
+<thead><tr><th>魔王</th><th>召喚獸</th><th>武器做：攻擊型</th><th>防具做：防禦型</th></tr></thead>
+<tbody>
+<tr><td>熔岩巨獸</td><td><a href="#cairn_imp">燼塔疫鬼</a></td><td>熔火大地</td><td>焦土領域</td></tr>
+<tr><td>深淵魔王、深淵統御者、鎏金三王</td><td><a href="#shadow_blade">懸劍影者</a></td><td>影襲・奇點</td><td>錯位</td></tr>
+<tr><td>墮落騎士</td><td><a href="#time_beast">噬時騎士</a></td><td>蟲洞</td><td>遲滯與救援</td></tr>
+<tr><td>墓穴守衛</td><td><a href="#ink_dragon">蒼脊墨龍</a></td><td>蒼焰追奏</td><td>逆鱗怒吼</td></tr>
+<tr><td>蜘蛛女王</td><td><a href="#toxic_aegis">寄生甲衛</a></td><td>毒壓猛擊</td><td>毒壓壁壘</td></tr>
+<tr><td>墮落神官</td><td><a href="#chaos_imp">千面骰眼</a></td><td>巨骰壓頂</td><td>骰子盾</td></tr>
+</tbody></table></div>
+    <h3>製作步驟</h3>
+    <div class="step">
+      <figure><svg class="shot" viewBox="0 0 910 665" role="img" aria-label="商人召喚分頁：紅裝、三顆橘核與兩件飾品都放好"><image href="summons/ui-forge.webp" width="910" height="665"/><rect class="bx" x="742" y="99" width="146" height="50" rx="6"/><g class="bd" transform="translate(742,99) scale(1.5)"><circle r="12"/><text y="5">1</text></g><rect class="bx" x="22" y="300" width="80" height="80" rx="6"/><g class="bd" transform="translate(22,300) scale(1.5)"><circle r="12"/><text y="5">2</text></g><rect class="bx" x="138" y="300" width="254" height="80" rx="6"/><g class="bd" transform="translate(138,300) scale(1.5)"><circle r="12"/><text y="5">3</text></g><rect class="bx" x="426" y="300" width="169" height="80" rx="6"/><g class="bd" transform="translate(426,300) scale(1.5)"><circle r="12"/><text y="5">4</text></g><rect class="bx" x="22" y="387" width="430" height="56" rx="6"/><g class="bd" transform="translate(22,387) scale(1.5)"><circle r="12"/><text y="5">5</text></g></svg><figcaption>材料放齊後，「製作」會亮起來。</figcaption></figure>
+      <div class="g-text">
+        <ol class="steps">
+          <li>點商人，打開<b>召喚</b>分頁。</li>
+          <li>放入一件對應魔王的<b class="t-mythic">紅色武器或防具</b>。</li>
+          <li>放入 3 顆<b class="t-legendary">橘核</b>，核種不限。它們同時算第一次餵食，挑你想加的屬性。</li>
+          <li>想要光環的話，放最多 2 件<b>戒指或護身符</b>（可以不放）。</li>
+          <li>付 20,000 金幣按<b>製作</b>，材料會全部消失。</li>
+        </ol>
+      </div>
+    </div>
+    <div class="box tip"><h4>飾品光環</h4><p>每件飾品隨機抽 2 條屬性，數值照飾品原本的，不打折（吸血、吸魔有上限）。召喚獸自己一直有，你在牠 12 格內也有。飾品只有製作的這一次能放，值得留好的。</p></div>
+    <h3>換上與保管</h3>
+    <div class="step">
+      <figure><svg class="shot" viewBox="0 0 773 600" role="img" aria-label="背包：左上角的魂獸石格與背包裡的六顆魂獸石"><image href="summons/ui-stone.webp" width="773" height="600"/><rect class="bx" x="22" y="109" width="170" height="64" rx="6"/><g class="bd" transform="translate(22,109) scale(1.5)"><circle r="12"/><text y="5">1</text></g><rect class="bx" x="95" y="520" width="425" height="70" rx="6"/><g class="bd" transform="translate(95,520) scale(1.5)"><circle r="12"/><text y="5">2</text></g></svg><figcaption>石頭上標著攻或防，以及累積的點數。</figcaption></figure>
+      <div class="g-text">
+        <ol class="steps">
+          <li>拿起魂獸石，點背包視窗<b>左上角</b>的格子換上；空手點一下就卸下。</li>
+          <li>沒用到的石頭放<b>背包或共用倉庫</b>。可以同時擁有很多顆，但一次只能換上一顆。</li>
+        </ol>
+        <ul class="g-notes">
+          <li>換上需要的角色等級，等於做它的那件紅裝的物品等級。</li>
+          <li>點數跟著石頭走。魂獸石不能賣，也不能拆解。</li>
+          <li>換石頭不會補滿生命；召喚獸倒下時換另一顆，仍要等完重生時間。</li>
+        </ul>
+      </div>
+    </div>
+    <h3>換底</h3>
+    <p>之後打到更好的紅裝，放進同一格按「換底」：基礎數值換成新的，<b>餵過的點數與飾品光環全部保留</b>，不收金幣。只能用同一隻召喚獸的紅裝；從武器換成防具，會變成防禦型。</p>
+  </section>
+
+  <section id="gear">
+    <div class="sec-head">
+      <h2>不同裝備做出來的差異</h2>
+      <p>召喚獸的基礎取自那件紅裝的主數值，所以紅裝的階級越高越好，建議先飛昇再拿來做。部位另外決定牠的特性。</p>
+    </div>
+    <h3>先選類型</h3>
+    <dl class="s-aura">
+      <div><dt>紅色武器<small>攻擊型</small></dt><dd>傷害高，會追到離你 9 格遠，技能負責輸出。</dd></div>
+      <div><dt>紅色防具<small>防禦型</small></dt><dd>生命約高五成，多半待在你 4.5 格內，技能負責保護你。</dd></div>
+    </dl>
+    <h3>再選部位</h3>
+    <div class="tbl"><table>
+<thead><tr><th>部位</th><th>類型</th><th>取自紅裝的</th><th>部位係數</th><th>召喚獸得到的特性</th></tr></thead>
+<tbody>
+<tr><td>劍</td><td>攻擊型</td><td>傷害上限</td><td>×1.12</td><td>攻擊速度 +15%</td></tr>
+<tr><td>斧</td><td>攻擊型</td><td>傷害上限</td><td>×1</td><td>每第 3 次出手傷害 +40% 並擊退</td></tr>
+<tr><td>弓</td><td>攻擊型</td><td>傷害上限</td><td>×1.27</td><td>穿透 +10%、攻擊距離 +20%</td></tr>
+<tr><td>法杖</td><td>攻擊型</td><td>法術強度</td><td>×1.72</td><td>法力回復 +20%、招式耗魔 −15%</td></tr>
+<tr><td>盔甲</td><td>防禦型</td><td>防禦</td><td>×0.83</td><td>受到的傷害 −10%</td></tr>
+<tr><td>盾牌</td><td>防禦型</td><td>防禦</td><td>×1.31</td><td>閃避 +8%、格擋 +15%</td></tr>
+<tr><td>頭盔</td><td>防禦型</td><td>防禦</td><td>×1.8</td><td>最大法力 +20%、控制抗性 +30%</td></tr>
+<tr><td>手套</td><td>防禦型</td><td>防禦</td><td>×2.38</td><td>暴擊率 +8%、暴擊傷害 +20%</td></tr>
+<tr><td>鞋子</td><td>防禦型</td><td>防禦</td><td>×2.38</td><td>攻擊、移動、法力回復都快 8%</td></tr>
+</tbody></table></div>
+    <p>部位係數把各部位主數值的落差拉平，同一階的武器、防具做出來的基礎差不多，差別主要在特性。紅裝身上的「生命 +%」「防禦 +%」也會一起算進去。</p>
+    <h3>每一隻的體質</h3>
+    <p>基礎乘上這張表，就是牠的四項主要數值。</p>
+    <div class="tbl"><table class="s-num">
+<thead><tr><th>召喚獸</th><th>類型</th><th>攻擊力</th><th>法術力</th><th>防禦</th><th>生命</th></tr></thead>
+<tbody>
+<tr><td>燼塔疫鬼</td><td>攻擊型</td><td>×1.1</td><td>×1.4</td><td>×1</td><td>×6</td></tr>
+<tr><td>燼塔疫鬼</td><td>防禦型</td><td>×0.9</td><td>×1.2</td><td>×1.3</td><td>×9</td></tr>
+<tr><td>懸劍影者</td><td>攻擊型</td><td>×1.6</td><td>×0.8</td><td>×0.8</td><td>×5</td></tr>
+<tr><td>懸劍影者</td><td>防禦型</td><td>×1.2</td><td>×0.7</td><td>×1.1</td><td>×7.5</td></tr>
+<tr><td>噬時騎士</td><td>攻擊型</td><td>×1</td><td>×1</td><td>×1.1</td><td>×6.5</td></tr>
+<tr><td>噬時騎士</td><td>防禦型</td><td>×0.8</td><td>×0.8</td><td>×1.4</td><td>×9.5</td></tr>
+<tr><td>蒼脊墨龍</td><td>攻擊型</td><td>×0.9</td><td>×1.7</td><td>×0.9</td><td>×5.5</td></tr>
+<tr><td>蒼脊墨龍</td><td>防禦型</td><td>×0.8</td><td>×1.2</td><td>×1.2</td><td>×8.5</td></tr>
+<tr><td>寄生甲衛</td><td>攻擊型</td><td>×1</td><td>×1.3</td><td>×1.2</td><td>×7.5</td></tr>
+<tr><td>寄生甲衛</td><td>防禦型</td><td>×0.7</td><td>×0.8</td><td>×1.8</td><td>×12</td></tr>
+<tr><td>千面骰眼</td><td>攻擊型</td><td>×1.2</td><td>×1.3</td><td>×1</td><td>×6</td></tr>
+<tr><td>千面骰眼</td><td>防禦型</td><td>×0.9</td><td>×1.1</td><td>×1.3</td><td>×9</td></tr>
+</tbody></table></div>
+  </section>
+
+  <section id="growth">
+    <div class="sec-head">
+      <h2>餵養與成長</h2>
+      <p>熔核加單一屬性，紅裝八種屬性一起加。點數沒有上限，但加了就不能重新分配。</p>
+    </div>
+    <div class="step">
+      <figure><svg class="shot" viewBox="0 0 910 945" role="img" aria-label="商人召喚分頁：放入紅裝準備餵食"><image href="summons/ui-feed.webp" width="910" height="945"/><rect class="bx" x="140" y="228" width="754" height="146" rx="6"/><g class="bd" transform="translate(140,228) scale(1.5)"><circle r="12"/><text y="5">1</text></g><rect class="bx" x="140" y="381" width="408" height="32" rx="6"/><g class="bd" transform="translate(140,381) scale(1.5)"><circle r="12"/><text y="5">2</text></g><rect class="bx" x="22" y="780" width="80" height="80" rx="6"/><g class="bd" transform="translate(22,780) scale(1.5)"><circle r="12"/><text y="5">3</text></g><rect class="bx" x="22" y="868" width="866" height="57" rx="6"/><g class="bd" transform="translate(22,868) scale(1.5)"><circle r="12"/><text y="5">4</text></g></svg><figcaption>放進餵養格就會預覽加幾點、靈氣升到第幾階。</figcaption></figure>
+      <div class="g-text">
+        <ol class="steps">
+          <li>目前換上的召喚獸數值，藍字是餵過的點數。</li>
+          <li>靈氣階級，以及第二種能力在第幾階解鎖。</li>
+          <li>放入要餵的<b>熔核或紅裝</b>。</li>
+          <li>按<b>餵食</b>，東西會消失，點數永久加上去。</li>
+        </ol>
+      </div>
+    </div>
+    <h3>一顆熔核加幾點</h3>
+    <div class="tbl"><table class="s-num">
+<thead><tr><th>核色</th><th>T1</th><th>T2</th><th>T3</th><th>T4</th><th>T5</th></tr></thead>
+<tbody>
+<tr><td><b class="t-normal">白核</b></td><td>+1</td><td>+1</td><td>+1</td><td>+2</td><td>+2</td></tr>
+<tr><td><b class="t-magic">藍核</b></td><td>+2</td><td>+2</td><td>+3</td><td>+3</td><td>+4</td></tr>
+<tr><td><b class="t-rare">黃核</b></td><td>+3</td><td>+3</td><td>+4</td><td>+5</td><td>+5</td></tr>
+<tr><td><b class="t-epic">紫核</b></td><td>+5</td><td>+6</td><td>+7</td><td>+8</td><td>+9</td></tr>
+<tr><td><b class="t-legendary">橘核</b></td><td>+8</td><td>+9</td><td>+11</td><td>+12</td><td>+14</td></tr>
+</tbody></table></div>
+    <p>混核的點數由兩種核各分一半。</p>
+    <h3>一件紅裝加幾點</h3>
+    <div class="tbl"><table>
+<thead><tr><th>紅裝</th><th>八種屬性各加</th><th>靈氣階級</th></tr></thead>
+<tbody>
+<tr><td>做牠的那個魔王的紅裝</td><td>+10</td><td>+10</td></tr>
+<tr><td>其他紅裝（含紅色飾品）</td><td>+5</td><td>+5</td></tr>
+</tbody></table></div>
+    <h3>點數換成多少能力</h3>
+    <div class="tbl"><table class="s-num">
+<thead><tr><th>熔核</th><th>屬性</th><th>每 1 點</th><th>25 點</th><th>50 點</th><th>100 點</th><th>150 點</th></tr></thead>
+<tbody>
+<tr><td>重核</td><td>攻擊力</td><td>+2%</td><td>+50%</td><td>+100%</td><td>+200%</td><td>+300%</td></tr>
+<tr><td>靈核</td><td>法術力</td><td>+2%</td><td>+50%</td><td>+100%</td><td>+200%</td><td>+300%</td></tr>
+<tr><td>壁核</td><td>防禦</td><td>+2%</td><td>+50%</td><td>+100%</td><td>+200%</td><td>+300%</td></tr>
+<tr><td>掌核</td><td>最大生命</td><td>+2%</td><td>+50%</td><td>+100%</td><td>+200%</td><td>+300%</td></tr>
+<tr><td>冠核</td><td>最大法力</td><td>+2%</td><td>+50%</td><td>+100%</td><td>+200%</td><td>+300%</td></tr>
+<tr><td>冠核</td><td>火冰電毒抗性</td><td>+0.5%</td><td>+12.5%</td><td>+25%</td><td>+50%</td><td>+75%</td></tr>
+<tr><td>疾核</td><td>閃避</td><td>+0.25%</td><td>+6.25%</td><td>+12.5%</td><td>+25%</td><td>+37.5%</td></tr>
+<tr><td>銳核</td><td>暴擊率</td><td>+0.25%</td><td>+6.25%</td><td>+12.5%</td><td>+25%</td><td>+37.5%</td></tr>
+<tr><td>穿核</td><td>穿透</td><td>+0.25%</td><td>+6.25%</td><td>+12.5%</td><td>+25%</td><td>+37.5%</td></tr>
+</tbody></table></div>
+    <p>攻擊力、法術力、防禦、生命、法力以基礎的百分比增加；其他是直接加上去。抗性與閃避的上限和你一樣。</p>
+    <h3>實際例子</h3>
+    <p>用第 8 階的<b class="t-mythic">熔岩巨斧</b>做的燼塔疫鬼，只餵熔岩巨獸的紅裝：</p>
+    <div class="tbl"><table class="s-num">
+<thead><tr><th>餵了幾件</th><th>攻擊力</th><th>法術力</th><th>防禦</th><th>生命</th><th>抗性</th><th>暴擊率</th><th>閃避</th><th>穿透</th></tr></thead>
+<tbody>
+<tr><td>還沒餵</td><td>427</td><td>544</td><td>389</td><td>3,006</td><td>0%</td><td>5%</td><td>5%</td><td>0%</td></tr>
+<tr><td>1 件</td><td>513</td><td>653</td><td>466</td><td>3,607</td><td>5%</td><td>7.5%</td><td>7.5%</td><td>2.5%</td></tr>
+<tr><td>3 件</td><td>684</td><td>870</td><td>622</td><td>4,809</td><td>15%</td><td>12.5%</td><td>12.5%</td><td>7.5%</td></tr>
+<tr><td>5 件</td><td>855</td><td>1,088</td><td>777</td><td>6,011</td><td>25%</td><td>17.5%</td><td>17.5%</td><td>12.5%</td></tr>
+<tr><td>10 件</td><td>1,282</td><td>1,632</td><td>1,166</td><td>9,017</td><td>50%</td><td>30%</td><td>30%</td><td>25%</td></tr>
+</tbody></table></div>
+    <div class="box tip"><h4>熔核還是紅裝？</h4><p>想集中加一種屬性、或想快點升靈氣，餵橘核：一顆 T5 橘核 +14 點，靈氣也 +14 階。想全面變強，餵同一個魔王的紅裝：八種屬性合計 +80 點，靈氣只算 +10 階。</p></div>
+  </section>
+
+  <section id="aura">
+    <div class="sec-head">
+      <h2>靈氣</h2>
+      <p>每一隻召喚獸都有一種與生俱來的靈氣，不分攻擊型或防禦型。牠活著、你在 12 格內就有。</p>
+    </div>
+    <dl class="g-sum">
+      <div><dt>靈氣階級</dt><dd>等於餵過的<b>點數合計</b>；紅裝每件只算 +10 或 +5</dd></div>
+      <div><dt>一開始</dt><dd>有<b>第一種能力</b>，第 25 階起開始變強</dd></div>
+      <div><dt>第 50 階</dt><dd>解鎖<b>第二種能力</b></dd></div>
+      <div><dt>第 150 階</dt><dd>兩種能力都到<b>最強</b></dd></div>
+    </dl>
+    <h3>六種靈氣</h3>
+    <div class="tbl"><table class="s-text">
+<thead><tr><th>靈氣</th><th>召喚獸</th><th>第一種能力</th><th>第二種能力（第 50 階）</th></tr></thead>
+<tbody>
+<tr><td><b>感染</b></td><td><a href="#cairn_imp">燼塔疫鬼</a></td><td><b>傳染</b>：身上帶著燃燒、中毒或流血的敵人倒下時，剩下的效果傳給附近最近的 2 隻敵人。</td><td><b>疫爆</b>：倒下的屍體同時爆開，對附近的敵人造成火焰傷害。</td></tr>
+<tr><td><b>扭曲</b></td><td><a href="#shadow_blade">懸劍影者</a></td><td><b>牽引</b>：你親手打中敵人時，把牠身邊 2.5 格內的其他敵人往牠拉近（精英只拉一半，魔王不動）。</td><td><b>擠壓</b>：敵人身邊 1.5 格內每多一個同伴，受到你的傷害就提高一些，最多算 3 個；魔王固定算 1 個。</td></tr>
+<tr><td><b>時序</b></td><td><a href="#time_beast">噬時騎士</a></td><td><b>時序</b>：你身上的增益持續更久，減益更快結束。</td><td><b>時光加速</b>：你的技能冷卻走得更快。</td></tr>
+<tr><td><b>迴響</b></td><td><a href="#ink_dragon">蒼脊墨龍</a></td><td><b>迴響</b>：你的命中有機會留下回聲，0.6 秒後同一個敵人再受到 40% 的傷害。</td><td><b>連鎖回聲</b>：回聲會跳到 3 格內的另一個敵人身上。</td></tr>
+<tr><td><b>寄生</b></td><td><a href="#toxic_aegis">寄生甲衛</a></td><td><b>寄主</b>：你親手打中的敵人成為寄主 8 秒（最多 5 隻），打你的傷害降低；魔王的效果減半。</td><td><b>破繭</b>：寄主倒下時孵出幼蛛替你咬敵人 8 秒，同時最多 3 隻；魔王每寄生滿 8 秒孵出一隻。</td></tr>
+<tr><td><b>異變</b></td><td><a href="#chaos_imp">千面骰眼</a></td><td><b>命運骰</b>：六面骰，改變你自己。每 60 秒擲一次（附近沒有敵人時倒數暫停），不會連續擲出同一面。</td><td><b>法則骰</b>：八面骰，改變整個戰場，和命運骰同時擲、同時生效。</td></tr>
+</tbody></table></div>
+    <h3>要餵多少</h3>
+    <div class="tbl"><table>
+<thead><tr><th>目標</th><th>只餵 T5 橘核時</th></tr></thead>
+<tbody>
+<tr><td>剛做好</td><td>用 3 顆 T5 橘核製作，直接從第 42 階開始</td></tr>
+<tr><td>第 50 階：第二種能力</td><td>再餵 1 顆</td></tr>
+<tr><td>第 100 階</td><td>再餵 5 顆</td></tr>
+<tr><td>第 150 階：最強</td><td>再餵 8 顆</td></tr>
+</tbody></table></div>
+    <p>超過第 150 階後靈氣不再變強，但點數仍然會繼續增加召喚獸的屬性。</p>
+  </section>
+
+  <section id="cairn_imp">
+    <div class="s-hero">
+      <div class="s-model"><img src="summons/model-cairn_imp.webp" alt="燼塔疫鬼" width="264" height="420"></div>
+      <div>
+        <h2>燼塔疫鬼</h2>
+        <p class="s-sub"><img class="s-stone" src="summons/stone-cairn_imp.webp" alt="燼塔石" width="96" height="96"><span><b>燼塔石</b><br>感染靈氣・火系法術、持續傷害</span></p>
+        <p>一座會走路的石塔，塔裡悶燒著熔岩巨獸的餘燼。牠的普攻會點燃敵人，靈氣再把火、毒、流血一隻傳給一隻。</p>
+        <dl class="s-facts">
+          <div><dt>做牠的紅裝</dt><dd>熔岩巨獸的紅色武器或防具</dd></div>
+          <div><dt>適合</dt><dd>常讓敵人燃燒、中毒或流血的流派，以及喜歡範圍技能的法師。</dd></div>
+        </dl>
+      </div>
+    </div>
+    <h3>技能</h3>
+    <div class="s-skills">
+      <article class="s-skill">
+        <figure><svg class="shot" viewBox="0 0 960 600" role="img" aria-label="燼塔疫鬼攻擊型：熔火大地"><image href="summons/cairn-attack.webp" width="960" height="600"/></svg></figure>
+        <div><p class="s-kind">攻擊型<small>用武器做</small></p><h4>熔火大地</h4><p>你的範圍技能落地處留下熔岩 3 秒，每 0.5 秒造成牠法術力 25% 的火焰傷害；你站在熔岩上，暴擊率增加牠的一半。牠的普攻會點燃敵人 3 秒。</p></div>
+      </article>
+      <article class="s-skill">
+        <figure><svg class="shot" viewBox="0 0 960 600" role="img" aria-label="燼塔疫鬼防禦型：焦土領域"><image href="summons/cairn-defense.webp" width="960" height="600"/></svg></figure>
+        <div><p class="s-kind">防禦型<small>用防具做</small></p><h4>焦土領域</h4><p>每秒燒掉身邊 4 格內的一片敵方地面，並燒傷範圍內的敵人；你在範圍內時防禦增加，冰凍改成緩速。牠的普攻會點燃敵人 3 秒。</p></div>
+      </article>
+    </div>
+    <h3>感染靈氣</h3>
+    <p>攻擊型、防禦型都有。召喚獸活著、你在牠 12 格內就生效，餵得越多越強。</p>
+    <dl class="s-aura">
+      <div><dt>傳染<small>一開始就有</small></dt><dd>身上帶著燃燒、中毒或流血的敵人倒下時，剩下的效果傳給附近最近的 2 隻敵人。</dd></div>
+      <div><dt>疫爆<small>第 50 階解鎖</small></dt><dd>倒下的屍體同時爆開，對附近的敵人造成火焰傷害。</dd></div>
+    </dl>
+    
+    <h3>靈氣階級成長</h3>
+    <div class="tbl"><table class="s-num">
+<thead><tr><th>能力</th><th>項目</th><th>25 階</th><th>50 階</th><th>75 階</th><th>100 階</th><th>125 階</th><th>150 階</th></tr></thead>
+<tbody>
+<tr><td>傳染</td><td>傳染距離</td><td>3 格</td><td>3.4 格</td><td>3.8 格</td><td>4.2 格</td><td>4.6 格</td><td>5 格</td></tr>
+<tr><td>疫爆</td><td>爆炸傷害（法術力）</td><td>—</td><td>60%</td><td>75%</td><td>90%</td><td>105%</td><td>120%</td></tr>
+</tbody></table></div>
+    <h3>用哪一件紅裝做</h3>
+    <p>都飛昇到第 8 階、還沒餵任何東西時的平均數值。換底時只換這一列，餵過的點數保留。</p>
+    <div class="tbl"><table class="s-gear">
+<thead><tr><th>紅裝</th><th>部位</th><th>類型</th><th>攻擊力</th><th>法術力</th><th>防禦</th><th>生命</th><th>部位特性</th></tr></thead>
+<tbody>
+<tr><td><b class="t-mythic">熔岩巨斧</b></td><td>斧</td><td>攻擊型</td><td>427</td><td>544</td><td>389</td><td>3,006</td><td>每第 3 次出手傷害 +40% 並擊退</td></tr>
+<tr><td><b class="t-mythic">熔岩巨杖</b></td><td>法杖</td><td>攻擊型</td><td>400</td><td>509</td><td>364</td><td>2,708</td><td>法力回復 +20%、招式耗魔 −15%</td></tr>
+<tr><td><b class="t-mythic">熔岩巨甲</b></td><td>盔甲</td><td>防禦型</td><td>344</td><td>459</td><td>672</td><td>5,205</td><td>受到的傷害 −10%</td></tr>
+<tr><td><b class="t-mythic">熔岩巨足</b></td><td>鞋子</td><td>防禦型</td><td>327</td><td>437</td><td>625</td><td>4,326</td><td>攻擊、移動、法力回復都快 8%</td></tr>
+<tr><td><b class="t-mythic">熔岩巨拳</b></td><td>手套</td><td>防禦型</td><td>335</td><td>446</td><td>483</td><td>4,154</td><td>暴擊率 +8%、暴擊傷害 +20%</td></tr>
+<tr><td><b class="t-mythic">熔核之盾</b></td><td>盾牌</td><td>防禦型</td><td>336</td><td>448</td><td>657</td><td>4,333</td><td>閃避 +8%、格擋 +15%</td></tr>
+</tbody></table></div>
+  </section>
+
+  <section id="shadow_blade">
+    <div class="s-hero">
+      <div class="s-model"><img src="summons/model-shadow_blade.webp" alt="懸劍影者" width="420" height="418"></div>
+      <div>
+        <h2>懸劍影者</h2>
+        <p class="s-sub"><img class="s-stone" src="summons/stone-shadow_blade.webp" alt="懸劍石" width="96" height="96"><span><b>懸劍石</b><br>扭曲靈氣・物理爆發、身體最脆</span></p>
+        <p>披著斗篷的影子，巨劍不拿在手上，繞著身體飛。能用的紅裝最多：深淵魔王、深淵統御者與隱藏魔王鎏金三王的都可以。</p>
+        <dl class="s-facts">
+          <div><dt>做牠的紅裝</dt><dd>深淵魔王、深淵統御者、鎏金三王的紅色武器或防具</dd></div>
+          <div><dt>適合</dt><dd>範圍招式：牠把敵人拉成一團，敵人站得越密你打得越痛。</dd></div>
+        </dl>
+      </div>
+    </div>
+    <h3>技能</h3>
+    <div class="s-skills">
+      <article class="s-skill">
+        <figure><svg class="shot" viewBox="0 0 960 600" role="img" aria-label="懸劍影者攻擊型：影襲・奇點"><image href="summons/shadow-attack.webp" width="960" height="600"/></svg></figure>
+        <div><p class="s-kind">攻擊型<small>用武器做</small></p><h4>影襲・奇點</h4><p>牠鑽進影子，潛到 9 格內敵人最密的地方：巨劍先刺出地面，把 5 格內的一般敵人往劍拉 1.5 秒（精英緩速 30%，魔王不受影響），牠再跳出來橫掃 2.5 格，造成牠攻擊力 150% 的傷害，然後鑽回你身邊。在影子裡打不到牠。冷卻 8 秒。</p></div>
+      </article>
+      <article class="s-skill">
+        <figure><svg class="shot" viewBox="0 0 960 600" role="img" aria-label="懸劍影者防禦型：錯位"><image href="summons/shadow-defense.webp" width="960" height="600"/></svg></figure>
+        <div><p class="s-kind">防禦型<small>用防具做</small></p><h4>錯位</h4><p>你用位移技能、閃避成功，或一次受到最大生命 15% 以上的傷害時，原地留下影子替身 2.5 秒：3 格內的一般敵人被拉回去改打替身，精英緩速 30%；魔王不會被騙，改成 2 秒內造成的傷害 −15%。替身消失時爆開，造成牠攻擊力 80% 的傷害。冷卻 4 秒。</p></div>
+      </article>
+    </div>
+    <h3>扭曲靈氣</h3>
+    <p>攻擊型、防禦型都有。召喚獸活著、你在牠 12 格內就生效，餵得越多越強。</p>
+    <dl class="s-aura">
+      <div><dt>牽引<small>一開始就有</small></dt><dd>你親手打中敵人時，把牠身邊 2.5 格內的其他敵人往牠拉近（精英只拉一半，魔王不動）。</dd></div>
+      <div><dt>擠壓<small>第 50 階解鎖</small></dt><dd>敵人身邊 1.5 格內每多一個同伴，受到你的傷害就提高一些，最多算 3 個；魔王固定算 1 個。</dd></div>
+    </dl>
+    
+    <h3>靈氣階級成長</h3>
+    <div class="tbl"><table class="s-num">
+<thead><tr><th>能力</th><th>項目</th><th>25 階</th><th>50 階</th><th>75 階</th><th>100 階</th><th>125 階</th><th>150 階</th></tr></thead>
+<tbody>
+<tr><td>牽引</td><td>拉近距離</td><td>0.5 格</td><td>0.6 格</td><td>0.7 格</td><td>0.8 格</td><td>0.9 格</td><td>1 格</td></tr>
+<tr><td>擠壓</td><td>每個同伴受傷提高</td><td>—</td><td>+3%</td><td>+3.8%</td><td>+4.5%</td><td>+5.3%</td><td>+6%</td></tr>
+</tbody></table></div>
+    <h3>用哪一件紅裝做</h3>
+    <p>都飛昇到第 8 階、還沒餵任何東西時的平均數值。換底時只換這一列，餵過的點數保留。</p>
+    <div class="tbl"><table class="s-gear">
+<thead><tr><th>紅裝</th><th>部位</th><th>類型</th><th>攻擊力</th><th>法術力</th><th>防禦</th><th>生命</th><th>部位特性</th></tr></thead>
+<tbody>
+<tr><td><b class="t-mythic">深淵魔劍</b></td><td>劍</td><td>攻擊型</td><td>632</td><td>316</td><td>316</td><td>2,546</td><td>攻擊速度 +15%</td></tr>
+<tr><td><b class="t-mythic">魔王炎弓</b></td><td>弓</td><td>攻擊型</td><td>624</td><td>312</td><td>312</td><td>2,420</td><td>穿透 +10%、攻擊距離 +20%</td></tr>
+<tr><td><b class="t-mythic">統御者巨斧</b></td><td>斧</td><td>攻擊型</td><td>635</td><td>317</td><td>317</td><td>2,680</td><td>每第 3 次出手傷害 +40% 並擊退</td></tr>
+<tr><td><b class="t-mythic">統御魔杖</b></td><td>法杖</td><td>攻擊型</td><td>633</td><td>317</td><td>317</td><td>2,457</td><td>法力回復 +20%、招式耗魔 −15%</td></tr>
+<tr><td><b class="t-mythic">鎏金王劍</b></td><td>劍</td><td>攻擊型</td><td>606</td><td>303</td><td>303</td><td>2,381</td><td>攻擊速度 +15%</td></tr>
+<tr><td><b class="t-mythic">魔王之爪</b></td><td>手套</td><td>防禦型</td><td>456</td><td>266</td><td>418</td><td>2,849</td><td>暴擊率 +8%、暴擊傷害 +20%</td></tr>
+<tr><td><b class="t-mythic">深淵魔冠</b></td><td>頭盔</td><td>防禦型</td><td>447</td><td>261</td><td>410</td><td>3,600</td><td>最大法力 +20%、控制抗性 +30%</td></tr>
+<tr><td><b class="t-mythic">統御者魔鎧</b></td><td>盔甲</td><td>防禦型</td><td>478</td><td>279</td><td>620</td><td>4,709</td><td>受到的傷害 −10%</td></tr>
+<tr><td><b class="t-mythic">統御者戰靴</b></td><td>鞋子</td><td>防禦型</td><td>466</td><td>272</td><td>427</td><td>4,081</td><td>攻擊、移動、法力回復都快 8%</td></tr>
+<tr><td><b class="t-mythic">鎏金王盾</b></td><td>盾牌</td><td>防禦型</td><td>458</td><td>267</td><td>568</td><td>3,691</td><td>閃避 +8%、格擋 +15%</td></tr>
+</tbody></table></div>
+  </section>
+
+  <section id="time_beast">
+    <div class="s-hero">
+      <div class="s-model"><img src="summons/model-time_beast.webp" alt="噬時騎士" width="420" height="294"></div>
+      <div>
+        <h2>噬時騎士</h2>
+        <p class="s-sub"><img class="s-stone" src="summons/stone-time_beast.webp" alt="蝕時石" width="96" height="96"><span><b>蝕時石</b><br>時序靈氣・輔助，不靠自己打</span></p>
+        <p>一副沒有身體的騎士甲冑，帶著一個小黑洞。牠自己的傷害不高，改變的是你和敵人之間的距離與時間。</p>
+        <dl class="s-facts">
+          <div><dt>做牠的紅裝</dt><dd>墮落騎士的紅色武器或防具</dd></div>
+          <div><dt>適合</dt><dd>弓手與法師拿武器做的（投射物從背後飛出），怕被遠程圍攻的人拿防具做的。</dd></div>
+        </dl>
+      </div>
+    </div>
+    <h3>技能</h3>
+    <div class="s-skills">
+      <article class="s-skill">
+        <figure><svg class="shot" viewBox="0 0 960 600" role="img" aria-label="噬時騎士攻擊型：蟲洞"><image href="summons/time-attack.webp" width="960" height="600"/></svg></figure>
+        <div><p class="s-kind">攻擊型<small>用武器做</small></p><h4>蟲洞</h4><p>法力滿時打開蟲洞，用完才關。拿弓或法杖：投射物有 40% 從敵人背後飛出，傷害 +25%，並加上牠的暴擊率與穿透。拿劍或斧：每 2.5 秒把一隻遠處的弓手、法師或漂浮怪送到你面前。</p></div>
+      </article>
+      <article class="s-skill">
+        <figure><svg class="shot" viewBox="0 0 960 600" role="img" aria-label="噬時騎士防禦型：遲滯與救援"><image href="summons/time-defense.webp" width="960" height="600"/></svg></figure>
+        <div><p class="s-kind">防禦型<small>用防具做</small></p><h4>遲滯與救援</h4><p>主動衝進敵陣，身邊 3 格內的敵人移動與出招慢 20%（魔王不會）；6 格內的敵方投射物變慢：一般 45%、精英 30%、魔王 20%（閃避越高越慢）。你的生命低於 25% 時，把你傳到安全的空地；找不到就 2 秒內受到的傷害 −50%。冷卻 90 秒。</p></div>
+      </article>
+    </div>
+    <h3>時序靈氣</h3>
+    <p>攻擊型、防禦型都有。召喚獸活著、你在牠 12 格內就生效，餵得越多越強。</p>
+    <dl class="s-aura">
+      <div><dt>時序<small>一開始就有</small></dt><dd>你身上的增益持續更久，減益更快結束。</dd></div>
+      <div><dt>時光加速<small>第 50 階解鎖</small></dt><dd>你的技能冷卻走得更快。</dd></div>
+    </dl>
+    
+    <h3>靈氣階級成長</h3>
+    <div class="tbl"><table class="s-num">
+<thead><tr><th>能力</th><th>項目</th><th>25 階</th><th>50 階</th><th>75 階</th><th>100 階</th><th>125 階</th><th>150 階</th></tr></thead>
+<tbody>
+<tr><td>時序</td><td>增益時間 / 減益縮短</td><td>20%</td><td>23%</td><td>26%</td><td>29%</td><td>32%</td><td>35%</td></tr>
+<tr><td>時光加速</td><td>冷卻加快</td><td>—</td><td>10%</td><td>12.5%</td><td>15%</td><td>17.5%</td><td>20%</td></tr>
+</tbody></table></div>
+    <h3>用哪一件紅裝做</h3>
+    <p>都飛昇到第 8 階、還沒餵任何東西時的平均數值。換底時只換這一列，餵過的點數保留。</p>
+    <div class="tbl"><table class="s-gear">
+<thead><tr><th>紅裝</th><th>部位</th><th>類型</th><th>攻擊力</th><th>法術力</th><th>防禦</th><th>生命</th><th>部位特性</th></tr></thead>
+<tbody>
+<tr><td><b class="t-mythic">墮騎之劍</b></td><td>劍</td><td>攻擊型</td><td>387</td><td>387</td><td>562</td><td>2,514</td><td>攻擊速度 +15%</td></tr>
+<tr><td><b class="t-mythic">墮騎魔弓</b></td><td>弓</td><td>攻擊型</td><td>374</td><td>374</td><td>510</td><td>2,428</td><td>穿透 +10%、攻擊距離 +20%</td></tr>
+<tr><td><b class="t-mythic">墮落騎士盔</b></td><td>頭盔</td><td>防禦型</td><td>278</td><td>278</td><td>644</td><td>4,263</td><td>最大法力 +20%、控制抗性 +30%</td></tr>
+<tr><td><b class="t-mythic">墮騎士之盾</b></td><td>盾牌</td><td>防禦型</td><td>305</td><td>305</td><td>722</td><td>3,623</td><td>閃避 +8%、格擋 +15%</td></tr>
+<tr><td><b class="t-mythic">墮騎黑鎧</b></td><td>盔甲</td><td>防禦型</td><td>299</td><td>299</td><td>725</td><td>5,264</td><td>受到的傷害 −10%</td></tr>
+</tbody></table></div>
+  </section>
+
+  <section id="ink_dragon">
+    <div class="s-hero">
+      <div class="s-model"><img src="summons/model-ink_dragon.webp" alt="蒼脊墨龍" width="304" height="420"></div>
+      <div>
+        <h2>蒼脊墨龍</h2>
+        <p class="s-sub"><img class="s-stone" src="summons/stone-ink_dragon.webp" alt="蒼脊石" width="96" height="96"><span><b>蒼脊石</b><br>迴響靈氣・法術爆發</span></p>
+        <p>背上長滿蒼藍晶刺的小龍。連段每完成一招，晶刺就亮一段；三招打完，藍焰跟著噴出來。</p>
+        <dl class="s-facts">
+          <div><dt>做牠的紅裝</dt><dd>墓穴守衛的紅色武器或防具</dd></div>
+          <div><dt>適合</dt><dd>常打組合技的人。第三招用什麼類型，藍焰就變成什麼形狀。</dd></div>
+        </dl>
+      </div>
+    </div>
+    <h3>技能</h3>
+    <div class="s-skills">
+      <article class="s-skill">
+        <figure><svg class="shot" viewBox="0 0 960 600" role="img" aria-label="蒼脊墨龍攻擊型：蒼焰追奏"><image href="summons/ink-attack.webp" width="960" height="600"/></svg></figure>
+        <div><p class="s-kind">攻擊型<small>用武器做</small></p><h4>蒼焰追奏</h4><p>你打出組合技時，牠接著噴出藍焰，形狀看第三招：近戰是 5 格的大扇形（牠法術力的 200%），遠程是 8 格的直線（180%），魔法在落點爆開 3 格（180%），戰術繞著你燒 4 格（150%）。藍焰會推開敵人，精英推一半，魔王推不動。冷卻 6 秒。</p></div>
+      </article>
+      <article class="s-skill">
+        <figure><svg class="shot" viewBox="0 0 960 600" role="img" aria-label="蒼脊墨龍防禦型：逆鱗怒吼"><image href="summons/ink-defense.webp" width="960" height="600"/></svg></figure>
+        <div><p class="s-kind">防禦型<small>用防具做</small></p><h4>逆鱗怒吼</h4><p>你一次受到最大生命 20% 以上的傷害時，牠怒吼：你身邊 5 格內的一般敵人被推開 3 格並中斷出招，精英推開 1 格；魔王推不動，改成你 2 秒內不會被擊退。冷卻 12 秒。</p></div>
+      </article>
+    </div>
+    <h3>迴響靈氣</h3>
+    <p>攻擊型、防禦型都有。召喚獸活著、你在牠 12 格內就生效，餵得越多越強。</p>
+    <dl class="s-aura">
+      <div><dt>迴響<small>一開始就有</small></dt><dd>你的命中有機會留下回聲，0.6 秒後同一個敵人再受到 40% 的傷害。</dd></div>
+      <div><dt>連鎖回聲<small>第 50 階解鎖</small></dt><dd>回聲會跳到 3 格內的另一個敵人身上。</dd></div>
+    </dl>
+    
+    <h3>靈氣階級成長</h3>
+    <div class="tbl"><table class="s-num">
+<thead><tr><th>能力</th><th>項目</th><th>25 階</th><th>50 階</th><th>75 階</th><th>100 階</th><th>125 階</th><th>150 階</th></tr></thead>
+<tbody>
+<tr><td>迴響</td><td>回聲機會</td><td>20%</td><td>23%</td><td>26%</td><td>29%</td><td>32%</td><td>35%</td></tr>
+<tr><td>連鎖回聲</td><td>跳到旁邊的傷害</td><td>—</td><td>50%</td><td>62.5%</td><td>75%</td><td>87.5%</td><td>100%</td></tr>
+</tbody></table></div>
+    <h3>用哪一件紅裝做</h3>
+    <p>都飛昇到第 8 階、還沒餵任何東西時的平均數值。換底時只換這一列，餵過的點數保留。</p>
+    <div class="tbl"><table class="s-gear">
+<thead><tr><th>紅裝</th><th>部位</th><th>類型</th><th>攻擊力</th><th>法術力</th><th>防禦</th><th>生命</th><th>部位特性</th></tr></thead>
+<tbody>
+<tr><td><b class="t-mythic">墓守巨劍</b></td><td>劍</td><td>攻擊型</td><td>334</td><td>630</td><td>441</td><td>2,690</td><td>攻擊速度 +15%</td></tr>
+<tr><td><b class="t-mythic">亡衛戰斧</b></td><td>斧</td><td>攻擊型</td><td>342</td><td>647</td><td>425</td><td>2,761</td><td>每第 3 次出手傷害 +40% 並擊退</td></tr>
+<tr><td><b class="t-mythic">墓守鐵拳</b></td><td>手套</td><td>防禦型</td><td>285</td><td>427</td><td>564</td><td>3,755</td><td>暴擊率 +8%、暴擊傷害 +20%</td></tr>
+<tr><td><b class="t-mythic">墓守頭盔</b></td><td>頭盔</td><td>防禦型</td><td>285</td><td>427</td><td>578</td><td>4,000</td><td>最大法力 +20%、控制抗性 +30%</td></tr>
+<tr><td><b class="t-mythic">墓守巨盾</b></td><td>盾牌</td><td>防禦型</td><td>299</td><td>448</td><td>606</td><td>4,193</td><td>閃避 +8%、格擋 +15%</td></tr>
+</tbody></table></div>
+  </section>
+
+  <section id="toxic_aegis">
+    <div class="s-hero">
+      <div class="s-model"><img src="summons/model-toxic_shield.webp" alt="寄生甲衛" width="420" height="358"><img src="summons/model-toxic_robot.webp" alt="寄生甲衛（機器人型態）" width="337" height="420"></div>
+      <div>
+        <h2>寄生甲衛</h2>
+        <p class="s-sub"><img class="s-stone" src="summons/stone-toxic_aegis.webp" alt="孢核石" width="96" height="96"><span><b>孢核石</b><br>寄生靈氣・前排、六隻裡最硬</span></p>
+        <p>平常是一面會走路的盾，累積夠了毒壓就展開成機器人，一波一波往外放毒，再合回盾牌。</p>
+        <dl class="s-facts">
+          <div><dt>做牠的紅裝</dt><dd>蜘蛛女王的紅色武器或防具</dd></div>
+          <div><dt>適合</dt><dd>近戰、需要有人站在前面擋的流派。畫面左下的魂獸石旁會顯示目前的毒壓。</dd></div>
+        </dl>
+      </div>
+    </div>
+    <h3>技能</h3>
+    <div class="s-skills">
+      <article class="s-skill">
+        <figure><svg class="shot" viewBox="0 0 960 600" role="img" aria-label="寄生甲衛攻擊型：毒壓猛擊"><image href="summons/toxic-attack.webp" width="960" height="600"/></svg></figure>
+        <div><p class="s-kind">攻擊型<small>用武器做</small></p><h4>毒壓猛擊</h4><p>盾牌型態衝進敵人堆裡猛擊，把牠造成的傷害和你打寄主的傷害 5% 存成毒壓。毒壓滿了（或過半而且敵人多、有精英或魔王）就變成機器人放毒 2～4 秒：依毒壓 2～5 格內，每個敵人合計受到毒壓 50% 的毒傷，並成為寄主。放完合回盾牌。</p></div>
+      </article>
+      <article class="s-skill">
+        <figure><svg class="shot" viewBox="0 0 960 600" role="img" aria-label="寄生甲衛防禦型：毒壓壁壘"><image href="summons/toxic-defense.webp" width="960" height="600"/></svg></figure>
+        <div><p class="s-kind">防禦型<small>用防具做</small></p><h4>毒壓壁壘</h4><p>盾牌型態守在你前面：擋下一般與精英的投射物，在 3 格內替你承受 20% 的直接傷害，並把牠承受的傷害存成毒壓（猛擊只存一半）。毒壓夠了就變成機器人放毒 2～4 秒：依毒壓 2～5 格內，每個敵人合計受到毒壓 40% 的毒傷、緩速 30%（魔王不會），並成為寄主。放完合回盾牌。</p></div>
+      </article>
+    </div>
+    <h3>寄生靈氣</h3>
+    <p>攻擊型、防禦型都有。召喚獸活著、你在牠 12 格內就生效，餵得越多越強。</p>
+    <dl class="s-aura">
+      <div><dt>寄主<small>一開始就有</small></dt><dd>你親手打中的敵人成為寄主 8 秒（最多 5 隻），打你的傷害降低；魔王的效果減半。</dd></div>
+      <div><dt>破繭<small>第 50 階解鎖</small></dt><dd>寄主倒下時孵出幼蛛替你咬敵人 8 秒，同時最多 3 隻；魔王每寄生滿 8 秒孵出一隻。</dd></div>
+    </dl>
+    
+    <h3>靈氣階級成長</h3>
+    <div class="tbl"><table class="s-num">
+<thead><tr><th>能力</th><th>項目</th><th>25 階</th><th>50 階</th><th>75 階</th><th>100 階</th><th>125 階</th><th>150 階</th></tr></thead>
+<tbody>
+<tr><td>寄主</td><td>寄主打你的傷害</td><td>−8%</td><td>−9.4%</td><td>−10.8%</td><td>−12.2%</td><td>−13.6%</td><td>−15%</td></tr>
+<tr><td>破繭</td><td>幼蛛一口（法術力）</td><td>—</td><td>30%</td><td>37.5%</td><td>45%</td><td>52.5%</td><td>60%</td></tr>
+</tbody></table></div>
+    <h3>用哪一件紅裝做</h3>
+    <p>都飛昇到第 8 階、還沒餵任何東西時的平均數值。換底時只換這一列，餵過的點數保留。</p>
+    <div class="tbl"><table class="s-gear">
+<thead><tr><th>紅裝</th><th>部位</th><th>類型</th><th>攻擊力</th><th>法術力</th><th>防禦</th><th>生命</th><th>部位特性</th></tr></thead>
+<tbody>
+<tr><td><b class="t-mythic">蛛后戰斧</b></td><td>斧</td><td>攻擊型</td><td>372</td><td>484</td><td>447</td><td>2,792</td><td>每第 3 次出手傷害 +40% 並擊退</td></tr>
+<tr><td><b class="t-mythic">蛛后毒弓</b></td><td>弓</td><td>攻擊型</td><td>378</td><td>491</td><td>454</td><td>2,835</td><td>穿透 +10%、攻擊距離 +20%</td></tr>
+<tr><td><b class="t-mythic">蛛后法杖</b></td><td>法杖</td><td>攻擊型</td><td>376</td><td>488</td><td>451</td><td>2,817</td><td>法力回復 +20%、招式耗魔 −15%</td></tr>
+<tr><td><b class="t-mythic">蛛后絲甲</b></td><td>盔甲</td><td>防禦型</td><td>251</td><td>286</td><td>644</td><td>6,214</td><td>受到的傷害 −10%</td></tr>
+<tr><td><b class="t-mythic">蛛后絲靴</b></td><td>鞋子</td><td>防禦型</td><td>238</td><td>272</td><td>612</td><td>4,080</td><td>攻擊、移動、法力回復都快 8%</td></tr>
+<tr><td><b class="t-mythic">蛛后毒爪</b></td><td>手套</td><td>防禦型</td><td>249</td><td>285</td><td>641</td><td>4,276</td><td>暴擊率 +8%、暴擊傷害 +20%</td></tr>
+</tbody></table></div>
+  </section>
+
+  <section id="chaos_imp">
+    <div class="s-hero">
+      <div class="s-model"><img src="summons/model-chaos_imp.webp" alt="千面骰眼" width="397" height="420"></div>
+      <div>
+        <h2>千面骰眼</h2>
+        <p class="s-sub"><img class="s-stone" src="summons/stone-chaos_imp.webp" alt="骰眼石" width="96" height="96"><span><b>骰眼石</b><br>異變靈氣・均衡、每輪都不一樣</span></p>
+        <p>中間一顆大眼的肉核，抓著四顆不斷翻轉變形的多面體。牠的靈氣不是固定的加成，而是一對骰子。</p>
+        <dl class="s-facts">
+          <div><dt>做牠的紅裝</dt><dd>墮落神官的紅色武器或防具</dd></div>
+          <div><dt>適合</dt><dd>喜歡隨機、願意照這一輪骰面調整打法的人；組合技打得越勤，下一輪越強。</dd></div>
+        </dl>
+      </div>
+    </div>
+    <h3>技能</h3>
+    <div class="s-skills">
+      <article class="s-skill">
+        <figure><svg class="shot" viewBox="0 0 960 600" role="img" aria-label="千面骰眼攻擊型：巨骰壓頂"><image href="summons/chaos-attack.webp" width="960" height="600"/></svg></figure>
+        <div><p class="s-kind">攻擊型<small>用武器做</small></p><h4>巨骰壓頂</h4><p>每 2 秒滾出一顆保齡球骰子，撞到敵人、牆壁或滾滿 12 格就炸開，造成牠法術力 100% 的傷害。每次換骰面，往敵人最密的地方灑出 6 顆炸彈骰子：敵人碰到就爆，每顆造成法術力 80% 的傷害；10 秒沒人碰就自己爆。</p></div>
+      </article>
+      <article class="s-skill">
+        <figure><svg class="shot" viewBox="0 0 960 600" role="img" aria-label="千面骰眼防禦型：骰子盾"><image href="summons/chaos-defense.webp" width="960" height="600"/></svg></figure>
+        <div><p class="s-kind">防禦型<small>用防具做</small></p><h4>骰子盾</h4><p>四顆骰子繞著你轉，替你擋下直接傷害，合計是牠最大生命的 20%，每擋完四分之一碎一顆，換骰面時補滿。致命一擊時牠替你「換命」：你留下 1 點生命、1.5 秒內不會受傷，牠碎掉並進入重生。牠每 2 秒丟一顆小骰子打附近的敵人。</p></div>
+      </article>
+    </div>
+    <h3>異變靈氣</h3>
+    <p>攻擊型、防禦型都有。召喚獸活著、你在牠 12 格內就生效，餵得越多越強。</p>
+    <dl class="s-aura">
+      <div><dt>命運骰<small>一開始就有</small></dt><dd>六面骰，改變你自己。每 60 秒擲一次（附近沒有敵人時倒數暫停），不會連續擲出同一面。</dd></div>
+      <div><dt>法則骰<small>第 50 階解鎖</small></dt><dd>八面骰，改變整個戰場，和命運骰同時擲、同時生效。</dd></div>
+    </dl>
+    <div class="tbl"><table>
+<thead><tr><th>骰面</th><th>名稱</th><th>效果</th></tr></thead>
+<tbody>
+<tr><td>命運 1</td><td>生命</td><td>每秒回復生命與魔力、技能耗魔降低，每秒清掉一個持續傷害</td></tr>
+<tr><td>命運 2</td><td>財富</td><td>怪物掉落傳奇以上裝備的機率與金幣提高</td></tr>
+<tr><td>命運 3</td><td>元素</td><td>攻擊同時附加火、冰、電、毒四種傷害</td></tr>
+<tr><td>命運 4</td><td>衰敗</td><td>你給敵人的削弱更強、更久，持續傷害也更久</td></tr>
+<tr><td>命運 5</td><td>時序</td><td>技能冷卻縮短，攻擊與移動變快</td></tr>
+<tr><td>命運 6</td><td>複製</td><td>施放技能後有機會免費再放一次</td></tr>
+<tr><td>法則 1</td><td>完美連段</td><td>組合技打完後，三招自動重演一次</td></tr>
+<tr><td>法則 2</td><td>死亡連鎖</td><td>敵人倒下時屍體爆開，波及旁邊的敵人</td></tr>
+<tr><td>法則 3</td><td>一擊千重</td><td>單體技能的傷害分給附近另外 3 隻敵人</td></tr>
+<tr><td>法則 4</td><td>縮小世界</td><td>一般敵人縮小、受到更多傷害，走過去就能撞飛</td></tr>
+<tr><td>法則 5</td><td>賭徒狂熱</td><td>連續打中敵人，傷害一路往上疊</td></tr>
+<tr><td>法則 6</td><td>巨人國度</td><td>你的範圍技能半徑變大</td></tr>
+<tr><td>法則 7</td><td>空間扭曲</td><td>投射物變快並會追人，近戰打得更遠</td></tr>
+<tr><td>法則 8</td><td>末日倒數</td><td>這一輪的擊殺存成威力，結束後下一次打中敵人時引爆</td></tr>
+</tbody></table></div>
+    <ul class="g-notes s-notes">
+      <li><b>命運共振</b>：第 100 階起，兩顆擲出同一個點數時，兩邊的效果都再強 50%。</li>
+      <li><b>金骰</b>：第 150 階起，有 2% 機率多出一種還沒出現的效果。</li>
+      <li><b>籌碼</b>：每打出 5 次組合技得到一枚，最多 3 枚，換骰面時全部押下去，讓下一輪更強。所有加成合起來最多 1.5 倍。</li>
+    </ul>
+    <h3>骰面與技能的成長</h3>
+    <div class="tbl"><table class="s-num">
+<thead><tr><th>能力</th><th>項目</th><th>25 階</th><th>50 階</th><th>75 階</th><th>100 階</th><th>125 階</th><th>150 階</th></tr></thead>
+<tbody>
+<tr><td>命運骰</td><td>1 生命：每秒回復 / 耗魔</td><td>1% / −15%</td><td>1.2% / −18%</td><td>1.4% / −21%</td><td>1.6% / −24%</td><td>1.8% / −27%</td><td>2% / −30%</td></tr>
+<tr><td>命運骰</td><td>2 財富：傳奇以上與金幣</td><td>+50%</td><td>+60%</td><td>+70%</td><td>+80%</td><td>+90%</td><td>+100%</td></tr>
+<tr><td>命運骰</td><td>3 元素：四種附加傷害</td><td>+5%</td><td>+6%</td><td>+7%</td><td>+8%</td><td>+9%</td><td>+10%</td></tr>
+<tr><td>命運骰</td><td>4 衰敗：削弱與時間</td><td>+25%</td><td>+30%</td><td>+35%</td><td>+40%</td><td>+45%</td><td>+50%</td></tr>
+<tr><td>命運骰</td><td>5 時序：冷卻 / 速度</td><td>−20% / +10%</td><td>−24% / +13%</td><td>−28% / +16%</td><td>−32% / +19%</td><td>−36% / +22%</td><td>−40% / +25%</td></tr>
+<tr><td>命運骰</td><td>6 複製：機會</td><td>15%</td><td>18%</td><td>21%</td><td>24%</td><td>27%</td><td>30%</td></tr>
+<tr><td>法則骰</td><td>1 完美連段：重演傷害</td><td>—</td><td>30%</td><td>35%</td><td>40%</td><td>45%</td><td>50%</td></tr>
+<tr><td>法則骰</td><td>2 死亡連鎖：屍體生命</td><td>—</td><td>10%</td><td>12.5%</td><td>15%</td><td>17.5%</td><td>20%</td></tr>
+<tr><td>法則骰</td><td>3 一擊千重：分到的傷害</td><td>—</td><td>25%</td><td>31.3%</td><td>37.5%</td><td>43.8%</td><td>50%</td></tr>
+<tr><td>法則骰</td><td>4 縮小世界：受傷提高</td><td>—</td><td>+15%</td><td>+18.8%</td><td>+22.5%</td><td>+26.2%</td><td>+30%</td></tr>
+<tr><td>法則骰</td><td>5 賭徒狂熱：傷害上限</td><td>—</td><td>+30%</td><td>+37.5%</td><td>+45%</td><td>+52.5%</td><td>+60%</td></tr>
+<tr><td>法則骰</td><td>6 巨人國度：範圍半徑</td><td>—</td><td>+25%</td><td>+31.3%</td><td>+37.5%</td><td>+43.8%</td><td>+50%</td></tr>
+<tr><td>法則骰</td><td>7 空間扭曲：彈速 / 近戰距離</td><td>—</td><td>+20% / +0.5 格</td><td>+25% / +0.63 格</td><td>+30% / +0.75 格</td><td>+35% / +0.88 格</td><td>+40% / +1 格</td></tr>
+<tr><td>法則骰</td><td>8 末日倒數：威力上限</td><td>—</td><td>300%</td><td>350%</td><td>400%</td><td>450%</td><td>500%</td></tr>
+<tr><td>兩顆同點</td><td>命運共振</td><td>—</td><td>—</td><td>—</td><td>×1.5</td><td>×1.5</td><td>×1.5</td></tr>
+<tr><td>多一種</td><td>金骰機會</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>2%</td></tr>
+<tr><td>巨骰壓頂</td><td>保齡球爆炸半徑</td><td>1.2 格</td><td>1.32 格</td><td>1.44 格</td><td>1.56 格</td><td>1.68 格</td><td>1.8 格</td></tr>
+<tr><td>巨骰壓頂</td><td>炸彈骰子半徑</td><td>1 格</td><td>1.1 格</td><td>1.2 格</td><td>1.3 格</td><td>1.4 格</td><td>1.5 格</td></tr>
+</tbody></table></div>
+    <h3>用哪一件紅裝做</h3>
+    <p>都飛昇到第 8 階、還沒餵任何東西時的平均數值。換底時只換這一列，餵過的點數保留。</p>
+    <div class="tbl"><table class="s-gear">
+<thead><tr><th>紅裝</th><th>部位</th><th>類型</th><th>攻擊力</th><th>法術力</th><th>防禦</th><th>生命</th><th>部位特性</th></tr></thead>
+<tbody>
+<tr><td><b class="t-mythic">墮聖之劍</b></td><td>劍</td><td>攻擊型</td><td>416</td><td>450</td><td>346</td><td>2,078</td><td>攻擊速度 +15%</td></tr>
+<tr><td><b class="t-mythic">血祭神弓</b></td><td>弓</td><td>攻擊型</td><td>419</td><td>454</td><td>349</td><td>2,095</td><td>穿透 +10%、攻擊距離 +20%</td></tr>
+<tr><td><b class="t-mythic">墮神血杖</b></td><td>法杖</td><td>攻擊型</td><td>427</td><td>462</td><td>355</td><td>2,133</td><td>法力回復 +20%、招式耗魔 −15%</td></tr>
+<tr><td><b class="t-mythic">墮神之冠</b></td><td>頭盔</td><td>防禦型</td><td>299</td><td>365</td><td>431</td><td>2,986</td><td>最大法力 +20%、控制抗性 +30%</td></tr>
+<tr><td><b class="t-mythic">墮神官之靴</b></td><td>鞋子</td><td>防禦型</td><td>298</td><td>365</td><td>431</td><td>2,982</td><td>攻擊、移動、法力回復都快 8%</td></tr>
+</tbody></table></div>
+  </section>
+
+  <footer>Aisling — Wellkeeper</footer>
+</div>
+<script id="doc-tabs-summons">
+// 設計文件頁的分頁與給玩家看的整理（設計者 2026-11-28；scripts/site-docs/apply.py 放進頁面，{"icons": {"start": "<circle cx=\"12\" cy=\"8\" r=\"3.5\"/><path d=\"M5 20c.8-4 3.6-6 7-6s6.2 2 7 6\"/>", "forge": "<path d=\"M3 9h13l4-3v6l-4-1v2h-5l1 3h3v3H6v-3h3l1-3H7a4 4 0 0 1-4-4Z\"/>", "gear": "<path d=\"M4 4l9.5 9.5M4 4h3.5L17 13.5M4 4v3.5L13.5 17\"/><path d=\"M20 4l-6 6M20 4h-3.5l-3 3M20 4v3.5l-3 3\"/><path d=\"M12 16l4 4M16 12l4 4M14.5 18.5l4-4M6 18l3-3M5 15l4 4\"/>", "growth": "<path d=\"M4 20h16\"/><path d=\"M6 17v-3M10 17v-6M14 17v-4M18 17V9\"/><path d=\"M5 11l5-5 4 3 6-6M16 3h4v4\"/>", "aura": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"6.5\"/><path d=\"M12 2v2M12 20v2M2 12h2M20 12h2\"/>", "_": "<ellipse cx=\"12\" cy=\"15.5\" rx=\"4.5\" ry=\"3.8\"/><circle cx=\"5.5\" cy=\"11\" r=\"1.8\"/><circle cx=\"9.3\" cy=\"6.8\" r=\"1.9\"/><circle cx=\"14.7\" cy=\"6.8\" r=\"1.9\"/><circle cx=\"18.5\" cy=\"11\" r=\"1.8\"/>"}, "names": {"start": "認識召喚獸", "forge": "製作", "gear": "裝備差異", "growth": "餵養成長", "aura": "靈氣", "cairn_imp": "燼塔疫鬼", "shadow_blade": "懸劍影者", "time_beast": "噬時騎士", "ink_dragon": "蒼脊墨龍", "toxic_aegis": "寄生甲衛", "chaos_imp": "千面骰眼"}, "groups": [{"name": "入門", "ids": ["start", "forge"]}, {"name": "養成", "ids": ["gear", "growth", "aura"]}, {"name": "六隻召喚獸", "ids": ["cairn_imp", "shadow_blade", "time_beast", "ink_dragon", "toxic_aegis", "chaos_imp"]}], "calc": [], "keep": ["section"]} 換成各頁的設定）
+// - 每一段一個分頁，網址 #段落 直接打開那一頁；頁尾有上一頁、下一頁
+// - 捲過分頁列之後，頂端滑進一條精簡分頁列（不改動版面，捲動才順）
+// - 不對讀者說明詳細的計算邏輯與開發紀錄：公式、權重換算、試算範例、版本與日期藏起來（原文留在檔案裡）
+// - 手機上表格的每一列變成一張卡片（欄名寫在每個值旁邊），不用左右滑
+(() => {
+  const C = {"icons": {"start": "<circle cx=\"12\" cy=\"8\" r=\"3.5\"/><path d=\"M5 20c.8-4 3.6-6 7-6s6.2 2 7 6\"/>", "forge": "<path d=\"M3 9h13l4-3v6l-4-1v2h-5l1 3h3v3H6v-3h3l1-3H7a4 4 0 0 1-4-4Z\"/>", "gear": "<path d=\"M4 4l9.5 9.5M4 4h3.5L17 13.5M4 4v3.5L13.5 17\"/><path d=\"M20 4l-6 6M20 4h-3.5l-3 3M20 4v3.5l-3 3\"/><path d=\"M12 16l4 4M16 12l4 4M14.5 18.5l4-4M6 18l3-3M5 15l4 4\"/>", "growth": "<path d=\"M4 20h16\"/><path d=\"M6 17v-3M10 17v-6M14 17v-4M18 17V9\"/><path d=\"M5 11l5-5 4 3 6-6M16 3h4v4\"/>", "aura": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"6.5\"/><path d=\"M12 2v2M12 20v2M2 12h2M20 12h2\"/>", "_": "<ellipse cx=\"12\" cy=\"15.5\" rx=\"4.5\" ry=\"3.8\"/><circle cx=\"5.5\" cy=\"11\" r=\"1.8\"/><circle cx=\"9.3\" cy=\"6.8\" r=\"1.9\"/><circle cx=\"14.7\" cy=\"6.8\" r=\"1.9\"/><circle cx=\"18.5\" cy=\"11\" r=\"1.8\"/>"}, "names": {"start": "認識召喚獸", "forge": "製作", "gear": "裝備差異", "growth": "餵養成長", "aura": "靈氣", "cairn_imp": "燼塔疫鬼", "shadow_blade": "懸劍影者", "time_beast": "噬時騎士", "ink_dragon": "蒼脊墨龍", "toxic_aegis": "寄生甲衛", "chaos_imp": "千面骰眼"}, "groups": [{"name": "入門", "ids": ["start", "forge"]}, {"name": "養成", "ids": ["gear", "growth", "aura"]}, {"name": "六隻召喚獸", "ids": ["cairn_imp", "shadow_blade", "time_beast", "ink_dragon", "toxic_aegis", "chaos_imp"]}], "calc": [], "keep": ["section"]};
+  const sections = [...document.querySelectorAll('.wrap > section[id]')];
+  // 分組（C.groups）：分頁與頁面上的段落都照分組的順序排
+  if (C.groups) {
+    const order = C.groups.flatMap((g) => g.ids);
+    const rank = (s) => (order.includes(s.id) ? order.indexOf(s.id) : order.length);
+    const end = sections[sections.length - 1].nextSibling;
+    sections.sort((a, b) => rank(a) - rank(b));
+    sections.forEach((s) => end.parentNode.insertBefore(s, end));
+  }
+  const toc = Object.fromEntries([...document.querySelectorAll('nav.toc a')].map((a) => [a.getAttribute('href').slice(1), a.textContent]));
+  const bar = document.getElementById('aTabs');
+  const nameOf = (s) => (C.names || {})[s.id] || toc[s.id] || s.querySelector('h2')?.textContent || s.id;
+  const tabBtn = (s) => '<button class="a-tab" role="tab" data-id="' + s.id + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + (C.icons[s.id] || C.icons._) + '</svg><span>' + nameOf(s) + '</span></button>';
+  if (C.groups) {
+    const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
+    bar.classList.add('grouped');
+    bar.innerHTML = C.groups.map((g) => {
+      const list = g.ids.filter((id) => byId[id]);
+      return '<div class="a-group" style="flex:' + list.length + ' 1 0"><div class="a-glabel">' + g.name + '</div><div class="a-gtabs" style="--n:' + list.length + '">' + list.map((id) => tabBtn(byId[id])).join('') + '</div></div>';
+    }).join('');
+  } else bar.innerHTML = sections.map(tabBtn).join('');
+
+  // 分頁列留在原位；捲過之後頂端滑進精簡分頁列（只有名稱，position: fixed），捲回來時再滑出去
+  const header = document.querySelector('.wrap > header');
+  header.after(bar);
+  const sentinel = document.createElement('div');
+  sentinel.className = 'a-sentinel';
+  bar.after(sentinel);
+  const fixed = document.createElement('nav');
+  fixed.className = 'a-fixed';
+  fixed.setAttribute('aria-label', '分頁');
+  fixed.style.setProperty('--n', sections.length);
+  fixed.innerHTML = '<div class="a-fixed-in">' + sections.map((s) => '<button class="a-tab" data-id="' + s.id + '"><span>' + nameOf(s) + '</span></button>').join('') + '<button type="button" class="a-more">切換 ▾</button></div>';
+  document.body.append(fixed);
+  const more = fixed.querySelector('.a-more');
+  const closeMore = () => { fixed.classList.remove('open'); more.textContent = '切換 ▾'; };
+  more.addEventListener('click', () => { const o = fixed.classList.toggle('open'); more.textContent = o ? '收起 ▴' : '切換 ▾'; });
+  new IntersectionObserver(([e]) => { const on = !e.isIntersecting && e.boundingClientRect.top < 0; fixed.classList.toggle('on', on); if (!on) closeMore(); }).observe(sentinel);
+
+  const pager = document.createElement('div');
+  pager.className = 'a-pager';
+  pager.innerHTML = '<button type="button" id="aPrev"></button><button type="button" id="aNext"></button>';
+  document.querySelector('.wrap > footer').before(pager);
+  const ids = sections.map((s) => s.id);
+  const label = (id) => bar.querySelector('[data-id="' + id + '"] span').textContent;
+  function show(id, scroll) {
+    if (!ids.includes(id)) id = ids[0];
+    sections.forEach((s) => s.classList.toggle('a-off', s.id !== id));
+    // 分頁以外、只在某些分頁需要的區塊（例：角色成長模擬的「模擬設定」）
+    (C.alsoShow || []).forEach((x) => document.querySelectorAll(x.sel).forEach((el) => el.classList.toggle('a-off', !x.on.includes(id))));
+    document.querySelectorAll('.a-tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.id === id)));
+    const i = ids.indexOf(id);
+    const prev = document.getElementById('aPrev'), next = document.getElementById('aNext');
+    prev.hidden = i === 0; next.hidden = i === ids.length - 1;
+    if (i > 0) { prev.textContent = '‹ ' + label(ids[i - 1]); prev.onclick = () => go(ids[i - 1]); }
+    if (i < ids.length - 1) { next.textContent = label(ids[i + 1]) + ' ›'; next.onclick = () => go(ids[i + 1]); }
+    // 換頁時：已經捲過分頁列的話，捲回原本那排分頁列（完整的分頁在最上面，下面接著新的一段）
+    if (scroll && fixed.classList.contains('on')) bar.scrollIntoView({ block: 'start' });
+    window.dispatchEvent(new Event('resize')); // 讓頁面裡依寬度畫的東西（圖表等）重新量
+  }
+  function go(id) { closeMore(); if (location.hash !== '#' + id) history.pushState(null, '', '#' + id); show(id, true); }
+  [bar, fixed].forEach((el) => el.addEventListener('click', (e) => { const t = e.target.closest('.a-tab'); if (t) go(t.dataset.id); }));
+  // 頁面裡連到其他段落的連結也切換分頁
+  document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (a && ids.includes(a.getAttribute('href').slice(1))) { e.preventDefault(); go(a.getAttribute('href').slice(1)); } });
+
+  // 各頁自己的整理：把介紹改寫成給玩家看的版本（改寫過的標 data-keep，下面的規則不會再藏它）
+  const rewrite = (el, text) => { if (el && !el.dataset.keep) { el.textContent = text; el.dataset.keep = '1'; } };
+  // ── 鍛造圖解（設計者 2026-12-16）：點圖放大（手機上圖很小）；Esc 或再點一下關掉 ──
+  const closeZoom = () => document.querySelector('.g-zoom')?.remove();
+  document.addEventListener('click', (e) => {
+    const shot = e.target.closest('.wrap svg.shot');
+    if (!shot) return;
+    const box = document.createElement('div');
+    box.className = 'g-zoom';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', shot.getAttribute('aria-label') || '放大的圖');
+    box.append(shot.cloneNode(true));
+    const tip = document.createElement('p');
+    tip.textContent = '點一下或按 Esc 關閉';
+    box.append(tip);
+    box.addEventListener('click', closeZoom);
+    document.body.append(box);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeZoom(); });
+  addEventListener('hashchange', closeZoom);
+
+
+  // 不對讀者說明詳細的計算邏輯：公式（＝ 加上 × ÷ Σ ^）、版本、開發日期、程式檔名
+  const hideCalc = () => {
+    document.querySelectorAll((C.calc || []).join(',') || '#__none').forEach((e) => e.classList.add('a-calc'));
+    const keep = (e) => e.dataset.keep || e.closest('[data-keep]') || (C.keep || []).some((sel) => e.matches(sel) || e.closest(sel));
+    document.querySelectorAll('.wrap p, .wrap li').forEach((e) => {
+      if (keep(e) || e.closest('.a-hero')) return;
+      const t = e.textContent;
+      if ((/[=＝]/.test(t) && /[×÷Σ^]/.test(t)) || /設計者 20\d\d|^\s*v0\.\d|^\s*金幣尺度|累積取得機率|\.ts[）)；]|src\//.test(t)) e.classList.add('a-calc');
+    });
+    // 開發註記：「（……設計者 2026-11-21……）」「（v0.4.0 ……）」「（2026-11-21）」這類括號整段拿掉
+    const walker = document.createTreeWalker(document.querySelector('.wrap'), NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (n.parentElement.closest('script, style')) continue;
+      const t = n.textContent.replace(/[（(][^（）()]*(設計者|20\d\d-\d\d-\d\d|v\d+\.\d+\.\d+|V\d\.\d)[^（）()]*[）)]/g, '');
+      if (t !== n.textContent) n.textContent = t;
+    }
+    // 小標題括號裡的計算細節也拿掉
+    document.querySelectorAll('.wrap > section h3').forEach((h) => {
+      for (const n of h.childNodes) if (n.nodeType === 3) n.textContent = n.textContent.replace(/[（(][^（）()]*(算出|判定|擲骰|範圍)[^（）()]*[）)]/g, '');
+    });
+    // 小標題底下的內容全藏起來時，小標題也一起藏
+    document.querySelectorAll('.wrap > section h3').forEach((h) => {
+      const sib = [];
+      for (let n = h.nextElementSibling; n && n.tagName !== 'H3'; n = n.nextElementSibling) sib.push(n);
+      if (sib.length && sib.every((n) => n.classList.contains('a-calc'))) h.classList.add('a-calc');
+    });
+  };
+  hideCalc();
+
+  // 手機的卡片表格：每一格加上欄名（data-label）；第一欄當卡片標題。表格會被重畫，有變動就重新標
+  const labelCells = (table) => {
+    const head = table.tHead ? table.tHead.rows[table.tHead.rows.length - 1] : null;
+    if (!head) return;
+    const names = [];
+    for (const th of head.cells) for (let k = 0; k < (th.colSpan || 1); k++) names.push(th.textContent.trim());
+    for (const tr of table.tBodies[0]?.rows ?? []) {
+      let col = 0;
+      [...tr.cells].forEach((td, i) => {
+        if (!td.hasAttribute('data-label')) td.setAttribute('data-label', names[col] || '');
+        if (i === 0) td.classList.add('cardhead');
+        col += td.colSpan || 1;
+      });
+    }
+  };
+  const labelAll = () => document.querySelectorAll('.tbl table').forEach(labelCells);
+  labelAll();
+  new MutationObserver(() => { clearTimeout(window.__lbl); window.__lbl = setTimeout(labelAll, 50); }).observe(document.querySelector('.wrap'), { childList: true, subtree: true });
+  addEventListener('popstate', () => show(location.hash.slice(1), false));
+  show(location.hash.slice(1), false);
+  if (location.hash) requestAnimationFrame(() => bar.scrollIntoView({ block: 'start' }));
+})();
+</script>
+</body></html>

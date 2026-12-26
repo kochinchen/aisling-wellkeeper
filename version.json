@@ -1,7 +1,49 @@
 {
- "version": "0.10.1",
+ "version": "0.11.0",
  "link": "https://aisling.billchen-kc-viz.com/",
  "changelog": [
+  {
+   "version": "0.11.0",
+   "date": "2026-12-26",
+   "changes": [
+    {
+     "kind": "major",
+     "text": "六隻召喚獸換上全新的立體模型",
+     "detail": "帶著那隻召喚獸時才下載；關掉「立體光影」時維持原本的外觀"
+    },
+    {
+     "kind": "balance",
+     "text": "攻擊屬性每一點也會增加遠程傷害",
+     "detail": "以前只有近戰傷害拿得到百分比加成；近戰維持每點 +0.5%。舊存檔直接生效",
+     "trend": "up",
+     "from": "+0%",
+     "to": "+0.3%",
+     "key": "attribute.attack.ranged"
+    },
+    {
+     "kind": "balance",
+     "text": "攻擊屬性每一點也會增加法術傷害",
+     "detail": "不限武器，拿劍、斧、弓施放魔法也算",
+     "trend": "up",
+     "from": "+0%",
+     "to": "+0.2%",
+     "key": "attribute.attack.spell"
+    },
+    {
+     "kind": "feature",
+     "text": "召喚獸會越養越大：從主角身高的 0.8 倍長到 1.3 倍",
+     "detail": "照總點數長大，100 點長到最大；只影響外觀"
+    },
+    {
+     "kind": "ui",
+     "text": "角色視窗把目前武器用得到的傷害排在最上面，用不到的變暗"
+    },
+    {
+     "kind": "ui",
+     "text": "滑過傷害加成時，列出屬性與裝備各給了多少"
+    }
+   ]
+  },
   {
    "version": "0.10.1",
    "date": "2026-12-26",

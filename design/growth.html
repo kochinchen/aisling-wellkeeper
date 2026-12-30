@@ -181,7 +181,12 @@ tr:last-child td { border-bottom: none; }
 .step .tree.mini .node { min-height: 44px; padding: 5px 7px; cursor: pointer; }
 .step .tree.mini .node .t { font-size: 13px; }
 .step .tree.mini .node .r { font-size: 11px; }
-.step .tree.mini .node:disabled { cursor: default; opacity: .45; }
+.step .tree.mini .node.off { opacity: .45; }
+.step .tree.mini .node.off .node-main { cursor: default; }
+.step .tree.mini .node-step { gap: 4px; }
+.step .tree.mini .node-step button { min-height: 26px; }
+@media (pointer: coarse) { .step .tree.mini .node-step button { min-height: 36px; } }
+@media (max-width: 960px) { .combo-pick { grid-template-columns: minmax(0, 1fr); } }
 .step .tree.mini .node.pick { background: var(--node-max); color: var(--node-max-ink); border-style: solid; border-color: var(--node-max); }
 .step .tree.mini .node.pick .r { color: var(--node-max-ink); opacity: .8; }
 .step .meta { font-size: 12px; color: var(--muted); }
@@ -551,7 +556,7 @@ th, td { padding: 7px 9px; }
       <h2>三段 Combo 測試</h2>
       <p>依序選連段（Q～R）的三招，會用遊戲的判定程式算出是否成立、套用哪條規則、每一招的加成，以及加成後打在對手身上的傷害。加成會隨技能等級放大（Lv1 ×1.0 → Lv5 ×1.4）。</p>
     </div>
-    <div class="combo-lv"><span class="small"><b>所有技能等級</b></span><span class="lv-seg" id="comboLv" role="group" aria-label="所有技能等級"><button type="button" data-lv="1">Lv1</button><button type="button" data-lv="2">Lv2</button><button type="button" data-lv="3">Lv3</button><button type="button" data-lv="4">Lv4</button><button type="button" data-lv="5">Lv5</button></span><span class="small muted">三招都照這個等級計算</span></div>
+    <div class="combo-lv"><span class="small"><b>全部設成</b></span><span class="lv-seg" id="comboLv" role="group" aria-label="所有技能設成同一個等級"><button type="button" data-lv="1">Lv1</button><button type="button" data-lv="2">Lv2</button><button type="button" data-lv="3">Lv3</button><button type="button" data-lv="4">Lv4</button><button type="button" data-lv="5">Lv5</button></span><span class="small muted">一次把所有技能設成同一級；要單獨調某一招，按那一格的「−」「+」</span></div>
     <div class="combo-pick" id="comboPick"></div>
     <div id="comboSlotWarn" class="warn" hidden></div>
     <div class="result" id="comboResult"></div>
@@ -612,8 +617,9 @@ th, td { padding: 7px 9px; }
     floor: 15,
     elite: false,
     combo: ['melee.heavy_slash', 'melee.heavy_slash', 'magic.fireball'],
-    // 三段 Combo 測試：所有技能同一個等級（Lv1～5，預設 Lv1）；每一招選的系
+    // 三段 Combo 測試：comboLv 是所有技能的等級（Lv1～5，預設 Lv1），comboRanks 是用「−」「+」另外調過的（技能 → 等級）；每一招選的系
     comboLv: 1,
+    comboRanks: new Map(),
     comboCat: ['melee', 'melee', 'magic'],
     // 精通滿層：戰意 / 瞄準 / 元素共鳴 / 備戰以投資點數的層數上限計算（調和常駐，不看這個）
     fullStacks: false,
@@ -1068,6 +1074,7 @@ th, td { padding: 7px 9px; }
   function comboOptions() {
     return TREE.filter((s) => s.kind === 'active' && COMBO_CATS.includes(s.tree.category));
   }
+  const comboRank = (id) => st.comboRanks.get(id) ?? st.comboLv;
   /** 一招的 12 格技能樹（3 路線 × T1～T4）：點格子選這一招 */
   function comboTree(i, cat) {
     const cur = st.combo[i];
@@ -1078,15 +1085,20 @@ th, td { padding: 7px 9px; }
         const s = TREE.find((x) => x.tree.category === cat && x.tree.tier === t && x.tree.branch === b);
         if (!s) { html += '<div></div>'; continue; }
         const active = s.kind === 'active';
-        html += `<button type="button" class="node on ${s.id === cur ? 'pick' : ''}" data-pick="${i}" data-id="${s.id}" ${active ? '' : 'disabled'} aria-pressed="${s.id === cur}" aria-label="第 ${i + 1} 招選${esc(s.name)}">
-          <span class="t">${esc(s.name)}</span><span class="r">${active ? `Lv ${st.comboLv} / ${B.maxSkillRank}` : '被動'}</span></button>`;
+        const lv = comboRank(s.id);
+        html += `<div class="node on cell ${s.id === cur ? 'pick' : ''} ${active ? '' : 'off'}"><button type="button" class="node-main" data-pick="${i}" data-id="${s.id}" ${active ? '' : 'disabled'} aria-pressed="${s.id === cur}" aria-label="第 ${i + 1} 招選${esc(s.name)}">
+          <span class="t">${esc(s.name)}</span><span class="r">${active ? `Lv ${lv} / ${B.maxSkillRank}` : '被動'}</span></button>
+          ${active ? `<div class="node-step"><button type="button" data-lvstep="-1" data-at="${i}" data-id="${s.id}" aria-label="${esc(s.name)} 減一級" ${lv > 1 ? '' : 'disabled'}>−</button><button type="button" data-lvstep="1" data-at="${i}" data-id="${s.id}" aria-label="${esc(s.name)} 加一級" ${lv < B.maxSkillRank ? '' : 'disabled'}>+</button></div>` : ''}</div>`;
       }
     }
     return `<div class="tree mini">${html}</div>`;
   }
   function renderComboPick() {
     const opts = comboOptions();
-    document.querySelectorAll('#comboLv button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.lv) === st.comboLv)));
+    document.querySelectorAll('#comboLv button').forEach((b) => b.setAttribute('aria-pressed', String(!st.comboRanks.size && Number(b.dataset.lv) === st.comboLv)));
+    // 重畫後鍵盤焦點留在剛才按的那顆（按到底變灰時換到另一顆）
+    const f = document.activeElement?.closest?.('#comboPick .tree button')?.dataset;
+    const focus = f && { ...f };
     $('comboPick').innerHTML = [0, 1, 2].map((i) => {
       const cur = st.combo[i];
       const valid = opts.some((s) => s.id === cur);
@@ -1096,16 +1108,22 @@ th, td { padding: 7px 9px; }
       return `<div class="step"><span class="lbl">第 ${i + 1} 招（連段第 ${i + 1} 格）</span>
         <div class="pick-row">
           <select data-cat="${i}" aria-label="第 ${i + 1} 招的系">${COMBO_CATS.map((c) => `<option value="${c}" ${c === cat ? 'selected' : ''}>${CAT[c]}</option>`).join('')}</select>
-          <select data-step="${i}" aria-label="第 ${i + 1} 招"><option value="">— 未選 —</option>${list.map((s) => `<option value="${s.id}" ${s.id === cur ? 'selected' : ''}>${esc(s.name)}（Lv${st.comboLv}）</option>`).join('')}</select>
+          <select data-step="${i}" aria-label="第 ${i + 1} 招"><option value="">— 未選 —</option>${list.map((s) => `<option value="${s.id}" ${s.id === cur ? 'selected' : ''}>${esc(s.name)}（Lv${comboRank(s.id)}）</option>`).join('')}</select>
         </div>
         <span class="meta">${p ? `${RANGE[p.range]}距離・${ROLE[p.role]}・${[...p.tags].map((t) => TAG[t] || t).join('、')}` : ''}${valid && S.weaponDenial(cur, $('gType').value) ? `<b class="warn">・${esc(S.weaponDenial(cur, $('gType').value))}</b>` : ''}</span>
         ${comboTree(i, cat)}</div>`;
     }).join('');
+    if (focus) {
+      const at = (sel) => $('comboPick').querySelector(`${sel}[data-id="${focus.id}"]:not(:disabled)`);
+      (focus.lvstep
+        ? at(`[data-at="${focus.at}"][data-lvstep="${focus.lvstep}"]`) || at(`[data-at="${focus.at}"][data-lvstep="${-focus.lvstep}"]`)
+        : at(`[data-pick="${focus.pick}"]`))?.focus({ preventScroll: true });
+    }
   }
   function renderCombo() {
     const opts = new Set(comboOptions().map((s) => s.id));
     const ids = st.combo.map((id) => (opts.has(id) ? id : ''));
-    const rOf = () => st.comboLv;
+    const rOf = comboRank;
     const slotLv = B.player.comboSlotLevels;
     const locked = slotLv.map((lv, i) => (st.level < lv ? i + 1 : 0)).filter(Boolean);
     $('comboSlotWarn').hidden = !locked.length;
@@ -1277,6 +1295,13 @@ th, td { padding: 7px 9px; }
     render();
   });
   $('comboPick').addEventListener('click', (e) => {
+    const step = e.target.closest('button[data-lvstep]');
+    if (step) {
+      const id = step.dataset.id;
+      const lv = Math.min(B.maxSkillRank, Math.max(1, comboRank(id) + Number(step.dataset.lvstep)));
+      if (lv === st.comboLv) st.comboRanks.delete(id); else st.comboRanks.set(id, lv);
+      render(); return;
+    }
     const b = e.target.closest('button[data-pick]');
     if (!b || b.disabled) return;
     st.combo[Number(b.dataset.pick)] = b.dataset.id;
@@ -1284,7 +1309,7 @@ th, td { padding: 7px 9px; }
   });
   $('comboLv').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-lv]');
-    if (b) { st.comboLv = Number(b.dataset.lv); render(); }
+    if (b) { st.comboLv = Number(b.dataset.lv); st.comboRanks.clear(); render(); }
   });
 
   renderEnemySelect(); renderRules();
@@ -1372,7 +1397,7 @@ th, td { padding: 7px 9px; }
   rewrite(intro('levels', 0), '每升一級：技能點 +1，生命與魔力上限提高。屬性跟著技能走：每招技能每升一級給 3 點屬性。表中有底色的是解鎖新東西的等級，外框是目前選的等級。');
   rewrite(intro('levels', 1), '照正常進度大約每層升 1.5 級（第 10 層約 Lv14、第 20 層約 Lv29、第 30 層約 Lv45、第 35 層約 Lv55）。等級比怪物高太多時經驗會越來越少，停在同一層重複刷不划算，要繼續往下走。');
   rewrite(intro('skills', 0), '按技能格下面的「+」加點、「−」減點，每招最多 Lv5；每升一級給 3 點屬性，下面那一排跟著變。灰色虛線的技能目前還不能學，格子下方寫著原因。');
-  rewrite(intro('combo', 0), '依序選連段（Q～R）的三招，看這組連段是否成立、觸發哪一個組合技、每一招拿到多少加成，以及打在對手身上的傷害。技能等級越高，加成越大。');
+  rewrite(intro('combo', 0), '依序選連段（Q～R）的三招，看這組連段是否成立、觸發哪一個組合技、每一招拿到多少加成，以及打在對手身上的傷害。點技能格選那一招，「−」「+」調那一招的等級；技能等級越高，加成越大。');
   // 裝備加成、防禦的小字說明：拿掉版本號與減傷公式
   document.querySelectorAll('#attrs p.small.muted').forEach((p) => {
     if (/^\s*數值欄填所有裝備/.test(p.textContent)) rewrite(p, '數值欄填所有裝備加起來的總和（武器傷害、法術強度與詞綴）。武器種類的內建加成會自動算進去；武器不能用的技能，會在技能說明與 Combo 測試標出來。百分比欄只填詞綴。預設為空手、沒有裝備；裝上的 Support 被動也會算進來。');

@@ -135,6 +135,17 @@ tr:last-child td { border-bottom: none; }
   text-align: left; padding: 8px 10px; border-radius: 8px; display: grid; gap: 2px; min-height: 64px; align-content: start;
   background: var(--bg); border: 1px dashed var(--line);
 }
+/* 技能格的「−」「＋」（設計者 2026-12-30）：格子本身點了是查看 / 學習，下面一排加減一級 */
+.tree .cell { position: relative; }
+.tree .node-main { all: unset; box-sizing: border-box; display: grid; gap: 2px; cursor: pointer; align-content: start; }
+.tree .node-main:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.tree .cell { grid-template-rows: 1fr auto; gap: 6px; align-content: stretch; }
+.node-step { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.node-step button { min-width: 0; min-height: 28px; padding: 0; font: 700 17px/1 "JetBrains Mono", monospace; border-radius: 4px; background: var(--panel); color: var(--ink); border: 1px solid var(--bar); cursor: pointer; }
+.node-step button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.node-step button:disabled { opacity: .35; cursor: default; }
+@media (pointer: coarse) { .node-step button { min-height: 38px; } }
+@media (max-width: 640px) { #tree { grid-template-columns: 34px repeat(3, minmax(0, 1fr)); gap: 6px; } #tree .cell { padding: 8px 6px; } #tree .node-step { gap: 4px; } }
 .node .t { font-weight: 700; font-size: 14px; }
 .node .r { font: 12px "JetBrains Mono", monospace; color: var(--muted); }
 .node .why { font-size: 11px; color: var(--muted); }
@@ -458,7 +469,7 @@ th, td { padding: 7px 9px; }
     <div class="sec-head">
       <div class="eyebrow">模擬器 1 · 使用遊戲的 MasteryRule 判定能否學習</div>
       <h2>技能點：技能樹、屬性與攻擊力</h2>
-      <p>點技能格學習或升級（最多 Lv5）；再次點選已選取的技能也會升級。每招每升一級給 3 點屬性（技能說明裡寫著給哪些），下面那一排會跟著變。灰色虛線是目前不能學，格子下方寫原因。右側顯示選取技能打在對手身上的傷害。</p>
+      <p>按技能格下面的「+」學習或升級（最多 Lv5）、「−」退一級把點數拿回來；點技能格看說明，還沒學的會順便學起來。每招每升一級給 3 點屬性（技能說明裡寫著給哪些），下面那一排會跟著變。灰色虛線是目前不能學，格子下方寫原因。右側顯示選取技能打在對手身上的傷害。</p>
       <p>每一類技能投資到 10、15、20 點會解鎖那一類的精通：近戰「戰意」、遠程「瞄準」、魔法「元素共鳴」、戰術「備戰」、輔助「調和」。技能樹下方列出目前這一類的三階與已達到的階段；上方勾選「精通滿層」時，傷害以層數上限計算。</p>
     </div>
     <div class="t4bar">
@@ -728,7 +739,7 @@ th, td { padding: 7px 9px; }
         case 'dash': collectDamage(e.onPath, rankN, times, out); break;
         case 'projectile': collectDamage(e.onHit, rankN, times, out); break;
         case 'chain': collectDamage(e.effects, rankN, times, out); break;
-        case 'delayed': collectDamage(e.effects, rankN, times * (e.repeat || 1), out); break;
+        case 'delayed': collectDamage(e.effects, rankN, times * S.rankValue(e.repeat || 1, rankN), out); break;
         case 'zone': collectDamage(e.effects, rankN, times * Math.max(1, Math.floor(e.duration / e.interval)), out); break;
         // 機關（v0.4.0）：圖騰 = 射擊次數 × 每發；其他 = 觸發或爆炸一次
         case 'device':
@@ -893,13 +904,22 @@ th, td { padding: 7px 9px; }
         const r = rank(s.id), chk = S.checkLearn(tState, s.id);
         const cls = ['node', r >= B.maxSkillRank ? 'max' : r > 0 ? 'on' : chk.ok ? 'can' : '', st.selected === s.id ? 'sel' : '',
           s.kind === 'passive' && st.equipped.has(s.id) ? 'equip' : ''].join(' ');
-        const why = r > 0 && r < B.maxSkillRank && !chk.ok ? reasonText(s, chk) : r === 0 ? reasonText(s, chk) : '';
-        html += `<button class="${cls}" data-skill="${s.id}" aria-label="${esc(s.name)}，Lv${r}">
+        const back = checkUnlearn(s.id);
+        const why = [r < B.maxSkillRank ? reasonText(s, chk) : '', r > 0 ? back.why : ''].filter(Boolean).join('；');
+        html += `<div class="${cls} cell"><button type="button" class="node-main" data-skill="${s.id}" aria-label="${esc(s.name)}，Lv${r}">
           <span class="t">${esc(s.name)}</span><span class="r">Lv ${r} / ${B.maxSkillRank}${START.has(s.id) ? '・起始' : ''}</span>
-          ${why ? `<span class="why">${why}</span>` : ''}</button>`;
+          ${why ? `<span class="why">${esc(why)}</span>` : ''}</button>
+          <div class="node-step"><button type="button" data-dec="${s.id}" aria-label="${esc(s.name)} 減一級" ${back.ok ? '' : 'disabled'}>−</button><button type="button" data-inc="${s.id}" aria-label="${esc(s.name)} 加一級" ${chk.ok ? '' : 'disabled'}>+</button></div></div>`;
       }
     }
+    // 整棵樹重畫後，鍵盤焦點留在剛才按的那顆（按到底變灰時換到另一顆）
+    const f = document.activeElement?.closest?.('#tree button')?.dataset;
+    const focusId = f && (f.skill || f.inc || f.dec), focusKind = f && (f.skill ? 'skill' : f.inc ? 'inc' : 'dec');
     $('tree').innerHTML = html;
+    if (focusId) {
+      const at = (k) => $('tree').querySelector(`button[data-${k}="${focusId}"]:not(:disabled)`);
+      (at(focusKind) || at(focusKind === 'inc' ? 'dec' : 'inc') || at('skill'))?.focus({ preventScroll: true });
+    }
     $('supportNote').hidden = st.cat !== 'support';
   }
 
@@ -915,17 +935,40 @@ th, td { padding: 7px 9px; }
     if (s.kind === 'passive' && !st.equipped.has(id) && st.equipped.size < 3 && canEquip(id)) st.equipped.add(id);
     return true;
   }
+  /**
+   * 這組技能裡不符合學習規則的（和遊戲的 MasteryRule 同一套規則）：
+   * 還沒有 T4 時每招都要同路線的上一階；有 T4 之後，其他類別的 T1～T3 不需前置，T4 要開通過而且有同路線的 T3。
+   * 有好幾類都有 T4 時，任一類當「第一個 T4」說得通就算合規，取不合規最少的那一種。
+   */
+  function brokenSkills(ranks) {
+    const has = (x) => (ranks.get(x.id) ?? 0) > 0;
+    const learned = TREE.filter(has);
+    const lacksPrev = (x) => x.tree.tier > 1 && !learned.some((y) => y.tree.category === x.tree.category && y.tree.branch === x.tree.branch && y.tree.tier === x.tree.tier - 1);
+    const withT4 = [...new Set(learned.filter((x) => x.tree.tier === 4).map((x) => x.tree.category))];
+    if (!withT4.length) return learned.filter(lacksPrev);
+    return withT4
+      .map((first) => learned.filter((x) => (x.tree.category === first ? lacksPrev(x) : x.tree.tier === 4 && (lacksPrev(x) || !st.t4Unlocked.has(x.tree.category)))))
+      .sort((p, q) => p.length - q.length)[0];
+  }
+  /** 能不能退一級；不能時 why 是原因（要先退哪幾招） */
+  function checkUnlearn(id) {
+    const r = rank(id);
+    if (r <= (START.has(id) ? 1 : 0)) return { ok: false, why: '' };
+    if (r > 1) return { ok: true, why: '' };
+    const next = new Map(st.ranks); next.delete(id);
+    const already = new Set(brokenSkills(st.ranks).map((x) => x.id));
+    const broken = brokenSkills(next).filter((x) => !already.has(x.id));
+    if (!broken.length) return { ok: true, why: '' };
+    const names = broken.slice(0, 2).map((x) => `「${x.name}」`).join('');
+    return { ok: false, why: `要先退掉${names}${broken.length > 2 ? `等 ${broken.length} 招` : ''}` };
+  }
   function unlearn(id) {
-    const s = skillById.get(id), r = rank(id);
-    const floor = START.has(id) ? 1 : 0;
-    if (r <= floor) return;
-    if (r === 1) {
-      const blocking = TREE.some((x) => x.tree.category === s.tree.category && x.tree.branch === s.tree.branch && x.tree.tier > s.tree.tier && rank(x.id) > 0);
-      if (blocking && !S.masteryAchieved(treeState(0))) return;
-      st.ranks.delete(id); st.equipped.delete(id);
-    } else st.ranks.set(id, r - 1);
+    if (!checkUnlearn(id).ok) return false;
+    const r = rank(id);
+    if (r === 1) { st.ranks.delete(id); st.equipped.delete(id); }
+    else st.ranks.set(id, r - 1);
     if (!S.masteryAchieved(treeState(0))) { st.masteryLevel = null; st.t4Unlocked.clear(); }
-    render();
+    return true;
   }
 
   function renderMastery() {
@@ -965,6 +1008,7 @@ th, td { padding: 7px 9px; }
     if (!s) { $('detail').innerHTML = ''; return; }
     const r = Math.max(1, rank(s.id));
     const chk = S.checkLearn(treeState(), s.id);
+    const back = checkUnlearn(s.id);
     const lines = S.describe(s.id, r);
     const prof = S.profile(s.id);
     const tags = prof ? [...prof.tags].map((t) => TAG[t] || t) : [];
@@ -977,9 +1021,9 @@ th, td { padding: 7px 9px; }
       <ul>${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <button class="primary" data-learn="${s.id}" ${chk.ok ? '' : 'disabled'}>${rank(s.id) ? '升一級' : '學習'}</button>
-        <button data-unlearn="${s.id}" ${rank(s.id) > (START.has(s.id) ? 1 : 0) ? '' : 'disabled'}>退一級（模擬用）</button>
+        <button data-unlearn="${s.id}" ${back.ok ? '' : 'disabled'}>退一級</button>
         ${s.kind === 'passive' && rank(s.id) > 0 ? `<button data-equip="${s.id}">${st.equipped.has(s.id) ? '卸下' : '裝備'}</button>` : ''}
-        <span class="small muted">${chk.ok ? '' : reasonText(s, chk)}</span></div>`;
+        <span class="small muted">${esc([reasonText(s, chk), back.why].filter(Boolean).join('；'))}</span></div>`;
     if (s.kind === 'active') {
       const en = enemyStats(), d = skillDamage(s.id, r, null, ps, en);
       const kills = en.hp / Math.max(0.01, d.perCast);
@@ -1188,6 +1232,12 @@ th, td { padding: 7px 9px; }
   $('attrSample').addEventListener('click', applyAttrSample);
   $('catTabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-cat]'); if (b) { st.cat = b.dataset.cat; render(); } });
   $('tree').addEventListener('click', (e) => {
+    const step = e.target.closest('button[data-inc], button[data-dec]');
+    if (step) {
+      const id = step.dataset.inc || step.dataset.dec;
+      if (step.dataset.inc) learn(id); else unlearn(id);
+      st.selected = id; render(); return;
+    }
     const b = e.target.closest('button[data-skill]'); if (!b) return;
     const id = b.dataset.skill;
     if (st.selected === id || rank(id) === 0) learn(id);
@@ -1196,7 +1246,7 @@ th, td { padding: 7px 9px; }
   $('detail').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.learn) { learn(b.dataset.learn); render(); }
-    else if (b.dataset.unlearn) unlearn(b.dataset.unlearn);
+    else if (b.dataset.unlearn) { unlearn(b.dataset.unlearn); render(); }
     else if (b.dataset.equip) {
       const id = b.dataset.equip;
       if (st.equipped.has(id)) st.equipped.delete(id);
@@ -1321,7 +1371,7 @@ th, td { padding: 7px 9px; }
   const intro = (id, i) => document.querySelectorAll('#' + id + ' .sec-head p')[i];
   rewrite(intro('levels', 0), '每升一級：技能點 +1，生命與魔力上限提高。屬性跟著技能走：每招技能每升一級給 3 點屬性。表中有底色的是解鎖新東西的等級，外框是目前選的等級。');
   rewrite(intro('levels', 1), '照正常進度大約每層升 1.5 級（第 10 層約 Lv14、第 20 層約 Lv29、第 30 層約 Lv45、第 35 層約 Lv55）。等級比怪物高太多時經驗會越來越少，停在同一層重複刷不划算，要繼續往下走。');
-  rewrite(intro('skills', 0), '每招技能最多 Lv5，再點一次已選的技能也會升級；每升一級給 3 點屬性，下面那一排跟著變。灰色虛線的技能目前還不能學，格子下方寫著原因。');
+  rewrite(intro('skills', 0), '按技能格下面的「+」加點、「−」減點，每招最多 Lv5；每升一級給 3 點屬性，下面那一排跟著變。灰色虛線的技能目前還不能學，格子下方寫著原因。');
   rewrite(intro('combo', 0), '依序選連段（Q～R）的三招，看這組連段是否成立、觸發哪一個組合技、每一招拿到多少加成，以及打在對手身上的傷害。技能等級越高，加成越大。');
   // 裝備加成、防禦的小字說明：拿掉版本號與減傷公式
   document.querySelectorAll('#attrs p.small.muted').forEach((p) => {
@@ -1361,7 +1411,7 @@ th, td { padding: 7px 9px; }
     flow.style.setProperty('--n', 4);
     flow.innerHTML =
       '<li><b>設定角色</b><span>在上方選角色等級、對手與樓層，所有分頁共用</span></li>' +
-      '<li><b>學技能</b><span>點技能格學習或升級，右邊馬上看到攻擊力與技能說明</span></li>' +
+      '<li><b>學技能</b><span>按「+」加點、「−」減點，右邊馬上看到攻擊力與技能說明</span></li>' +
       '<li><b>配屬性與裝備</b><span>到<a href="#attrs">角色數值</a>分配自由點數、填入裝備，看承受得住多少傷害</span></li>' +
       '<li><b>排連段</b><span>到<a href="#combo">Combo 測試</a>排三招連段，看觸發哪一個組合技</span></li>';
     skillHead.append(flow);

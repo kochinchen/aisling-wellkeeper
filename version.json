@@ -1,7 +1,128 @@
 {
- "version": "0.11.0",
+ "version": "0.12.0",
  "link": "https://aisling.billchen-kc-viz.com/",
  "changelog": [
+  {
+   "version": "0.12.0",
+   "date": "2026-12-30",
+   "changes": [
+    {
+     "kind": "major",
+     "text": "同一組連段可以放好幾招不同的第四層（T4）技能",
+     "detail": "只有同一招不能重複放；近戰、遠程、魔法、戰術都一樣。以前每組最多一招",
+     "trend": "up",
+     "skills": [
+      "melee.dragon_breaker",
+      "melee.phantom_blades",
+      "melee.execution_slash",
+      "ranged.execution_shot",
+      "ranged.rain_of_arrows",
+      "ranged.armor_bolt",
+      "magic.meteor",
+      "magic.absolute_zero",
+      "magic.storm_core",
+      "utility.powder_keg"
+     ],
+     "key": "combo.t4"
+    },
+    {
+     "kind": "balance",
+     "text": "破龍一擊：冷卻縮短",
+     "trend": "up",
+     "from": "6 秒",
+     "to": "2 秒",
+     "skills": [
+      "melee.dragon_breaker"
+     ],
+     "key": "skill.dragon_breaker.cooldown"
+    },
+    {
+     "kind": "balance",
+     "text": "狙殺：冷卻縮短",
+     "trend": "up",
+     "from": "6 秒",
+     "to": "2 秒",
+     "skills": [
+      "ranged.execution_shot"
+     ],
+     "key": "skill.execution_shot.cooldown"
+    },
+    {
+     "kind": "balance",
+     "text": "隕星：冷卻縮短",
+     "trend": "up",
+     "from": "6 秒",
+     "to": "2 秒",
+     "skills": [
+      "magic.meteor"
+     ],
+     "key": "skill.meteor.cooldown"
+    },
+    {
+     "kind": "balance",
+     "text": "箭雨：冷卻縮短",
+     "trend": "up",
+     "from": "3 秒",
+     "to": "2 秒",
+     "skills": [
+      "ranged.rain_of_arrows"
+     ],
+     "key": "skill.rain_of_arrows.cooldown"
+    },
+    {
+     "kind": "balance",
+     "text": "雷暴：冷卻縮短",
+     "trend": "up",
+     "from": "3 秒",
+     "to": "2 秒",
+     "skills": [
+      "magic.storm_core"
+     ],
+     "key": "skill.storm_core.cooldown"
+    },
+    {
+     "kind": "balance",
+     "text": "絕對零度：冷卻縮短",
+     "trend": "up",
+     "from": "8 秒",
+     "to": "5 秒",
+     "skills": [
+      "magic.absolute_zero"
+     ],
+     "key": "skill.absolute_zero.cooldown"
+    },
+    {
+     "kind": "balance",
+     "text": "連射：每支箭各自隨機瞄準前方 150° 內的敵人，箭數改成隨等級增加",
+     "detail": "1～2 級 4 支、3～4 級 5 支、5 級 6 支；只有一個敵人時全部射向牠",
+     "trend": "mixed",
+     "from": "5 支",
+     "to": "4～6 支",
+     "skills": [
+      "ranged.rapid_fire"
+     ],
+     "key": "skill.rapid_fire"
+    },
+    {
+     "kind": "feature",
+     "text": "武器光芒重做：沿著武器的形狀流動、纏繞，揮動時留下殘光",
+     "detail": "彎刀的光跟著彎；稀有度越高越強。需要開啟「立體光影」"
+    },
+    {
+     "kind": "feature",
+     "text": "裝備光環重做：六個等級，從腳下的光環一路疊加到繞身的光帶",
+     "detail": "需要開啟「立體光影」"
+    },
+    {
+     "kind": "feature",
+     "text": "遠程技能加上射箭聲、刺入聲與命中白閃；近戰加上砍中聲"
+    },
+    {
+     "kind": "ui",
+     "text": "左上角的傷害紀錄，裝備觸發的額外打擊改成顯示那件裝備的名字"
+    }
+   ]
+  },
   {
    "version": "0.11.0",
    "date": "2026-12-26",
